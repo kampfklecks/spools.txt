@@ -16,6 +16,7 @@ NEW:
 - Select your between Englisch, German and Spanish translation (spanish translation by translator, might be wrong)
 - AMS filament layout
 - Printer Online/Offline Check (currently under testing) Does need an selfhosted webserver to run the php and html file for checking anyother port than 80 or 443
+- Edit Material, Brands and Tags in the options
 
 Features:<br>
 Add Filament:<br>
