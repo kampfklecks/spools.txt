@@ -1,5 +1,5 @@
 # spools.txt
-<img width="1190" height="281" alt="image" src="https://github.com/user-attachments/assets/e72cbb8f-0eb6-487a-951e-fc0d01824973" />
+<img width="1449" height="655" alt="image" src="https://github.com/user-attachments/assets/29898191-5afb-4bf0-a189-6ef09f7117ef" />
 <br>
 <br>
 Your tiny local filament vault in your browser.<br>
