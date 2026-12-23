@@ -1,0 +1,606 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Filament</title><style>
+:root{--bg:#f8fafd;--card:#fff;--txt:#1f1f1f;--sub:#666;--brd:#eee;--inp:#ccc;--stat:#f8fafd;--emp:#ffedd5;--eol:#f1f5f9;--eolt:#64748b;--hov:#f1f3f4;--mw:900px}
+body.dark{--bg:#121316;--card:#1e2025;--txt:#e3e2e6;--sub:#9ca3af;--brd:#2d3038;--inp:#3f434d;--stat:#282a30;--emp:#432818;--eol:#252830;--eolt:#9ca3af;--hov:#2d3038}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--txt);max-width:var(--mw);margin:0 auto 14px;padding:0 10px;font-size:13px;transition:.15s}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 2px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:9px;box-shadow:0 1px 3px #0002}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat{background:var(--stat);padding:7px;border-radius:12px;transition:.15s}
+.stat b{display:block;font-size:13px;color:#3b82f6}.stat span{font-size:11px;color:var(--sub)}
+.click{cursor:pointer}.click:hover{filter:brightness(.95)}.act{background:#d3e3fd !important;color:#041e49;outline:2px solid #0b57d0}
+#bEm.act{background:#ffedd5 !important;color:#9a3412;outline-color:#c2410c}#bSm.act{background:#f3e8ff !important;color:#6b21a8;outline-color:#7e22ce}
+input,select{width:100%;padding:6px 8px;border:1px solid var(--inp);border-radius:8px;margin-bottom:6px;background:var(--card);color:var(--txt)}
+button{padding:6px 12px;border-radius:99px;border:none;font-weight:600;cursor:pointer;background:#0b57d0;color:#fff}
+button:hover{outline: 1px solid #0b57d0;}
+button:disabled{opacity:.45;cursor:not-allowed;outline:none}
+.tonal{background:#d3e3fd;color:#041e49}.danger{background:#fee2e2;color:#b91c1c}
+.wbtn.on{background:#0b57d0;color:#fff}
+dialog{border:none;border-radius:18px;padding:16px;width:360px;max-width:95vw;background:var(--card);color:var(--txt)}dialog::backdrop{background:#0006}
+dialog.wide-dlg{width:680px;max-width:95vw}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{padding:6px;border-bottom:1px solid var(--brd);text-align:left}th{font-size:11px;color:var(--sub);cursor:pointer}
+th:nth-child(4),td:nth-child(4){text-align:center}
+.empty td{background:var(--emp)}.eol td{background:var(--eol);color:var(--eolt)}
+.tag{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;display:inline-block}
+.smp{background:#f3e8ff;color:#7e22ce}.swatch{display:inline-block;width:25px;height:25px;border-radius:5px;border:1px solid #8885;flex-shrink:0;cursor:pointer}.swatch:hover{outline:1px solid #0b57d0}.cbtn{display:inline-flex;align-items:center;gap:7px}
+.temp{font-size:11px;color:var(--sub);background:var(--stat);padding:2px 6px;border-radius:6px;margin-left:5px;cursor:pointer;display:inline-block}.temp:hover{outline:1px solid #0b57d0}
+.chip{padding:3px 7px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;user-select:none}
+.chip.off{opacity:.35;cursor:not-allowed;pointer-events:none}
+.dim{opacity:.4}body.locked .chip,body.locked .swatch,body.locked .temp,body.locked .ams-tile{pointer-events:none}body.locked .chip{opacity:.65}body.locked .ams-tile{opacity:.85}.st{background:#e8f0fe;color:#1967d2;font-variant-numeric: tabular-nums lining-nums;}.iu{background:#e6f4ea;color:#137333;font-variant-numeric: tabular-nums lining-nums;}.am{background:#fef3c7;color:#b45309;font-variant-numeric: tabular-nums lining-nums;}
+.st:hover{outline: 1px solid #0b57d0;}.iu:hover{outline: 1px solid #0b57d0;}.am:hover{outline: 1px solid #0b57d0;}
+#ctx{position:fixed;display:none;background:var(--card);color:var(--txt);border:1px solid var(--brd);border-radius:10px;box-shadow:0 4px 12px #0003;padding:4px;z-index:9}
+#ctx div{padding:6px 10px;border-radius:6px;cursor:pointer}#ctx div:hover{background:var(--hov)}
+.p-card{background:var(--stat);border:1px solid var(--brd);border-radius:12px;padding:10px;margin-bottom:8px}
+.ov-wrap{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(315px,1fr));gap:10px}
+.ov-grid.single-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.ov-grid .p-card{margin-bottom:0}
+.dlg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.dlg-grid .p-card{margin-bottom:0}
+.slot-grid{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px}
+.slot-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--brd);padding:6px 10px;border-radius:8px;font-size:12px;gap:6px}
+.slot-dot{width:14px;height:14px;border-radius:4px;border:1px solid #8885;flex-shrink:0;display:inline-block}
+.btn-xs{padding:4px 8px;font-size:11px;border-radius:6px;flex-shrink:0}
+.lvl-grp{display:inline-flex;gap:3px;align-items:center;flex-shrink:0}
+.lvl-btn{padding:3px 6px;font-size:10px;border-radius:5px;background:var(--stat);color:var(--txt);border:1px solid var(--brd)}
+.lvl-btn.on{background:#0b57d0;color:#fff;border-color:#0b57d0}
+.ams-visual{display:flex;flex-direction:column;gap:8px;padding:8px 2px 2px}
+.ams-row{display:flex;gap:6px;justify-content:center;align-items:center}
+.ams-tag{font-size:10px;font-weight:700;color:var(--sub);width:14px;text-align:center;flex-shrink:0}
+.ams-unit{display:flex;flex-direction:column;align-items:center;flex:1;min-width:44px;max-width:68px}
+.ams-tile{width:100%;height:78px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 4px;cursor:pointer;position:relative;overflow:hidden;background:var(--card);border:1px solid rgba(128,128,128,.3);box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .12s,box-shadow .12s;user-select:none}
+.ams-tile:hover{transform:translateY(-2px);box-shadow:0 4px 8px rgba(0,0,0,.15)}
+.ams-tile.empty{border:1.5px dashed var(--inp);color:var(--sub);box-shadow:none}
+.ams-tile.empty.off{opacity:.4;cursor:not-allowed;pointer-events:none}
+.ams-fill{position:absolute;left:0;right:0;bottom:0;z-index:0;transition:height .2s ease}
+.ams-num,.ams-mat,.ams-bot{position:relative;z-index:1}
+.ams-num{font-size:9px;font-weight:700;opacity:.8;align-self:flex-start;line-height:1}
+.ams-mat{font-size:11px;font-weight:700;letter-spacing:.2px;text-align:center;line-height:1.1}
+.ams-mat.pill{background:var(--card);color:var(--txt);padding:2px 5px;border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.ams-bot{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:700;line-height:1}
+.ams-stem{width:2px;height:7px;background:var(--inp);margin-top:1px;border-radius:1px}
+.ams-lbl{font-size:10px;color:var(--sub);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;text-align:center}
+.ams-subhdr{font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;margin:4px 0 1px;display:flex;justify-content:space-between;align-items:center}
+.p-st{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;display:inline-block;cursor:pointer;user-select:none}
+.p-st.on{background:#dcfce7;color:#15803d}
+.p-st.off{background:#fee2e2;color:#b91c1c}
+.p-st.chk{background:var(--card);color:var(--sub);border:1px solid var(--brd)}
+</style></head><body onclick="ctx.style.display='none'">
+<div class="sticky">
+  <div class="card row">
+    <div>
+      <div style="font-size:16px;font-weight:700">Spools.txt</div>
+      <div style="font-size:12px;color:var(--sub);margin-top:2px">Your tiny local filament vault</div>
+      <div id="lastSv" style="font-size:11px;color:var(--sub);margin-top:3px"></div>
+    </div>
+    <div class="row">
+      <button id="bUndo" class="tonal" style="display:none" onclick="undoDel()">Undo</button>
+      <button id="bLock" class="tonal" title="Unlock/Lock editing buttons" onclick="togLock()">🔒</button>
+      <button class="tonal" onclick="optDlg.showModal()">Options</button>
+    </div>
+  </div>
+  <div class="card stats"><div id="bSp" class="stat click" onclick="togF('sp')"><b id="cSp">0</b><span>Spools</span></div><div id="bEm" class="stat click" onclick="togF('emp')"><b id="cEm" style="color:#c2410c">0</b><span>Empty Colors</span></div><div id="bSm" class="stat click" onclick="togF('smp')"><b id="cSm" style="color:#7e22ce">0</b><span>Filament Samples</span></div><div class="stat"><b id="cKg">0.00 kg</b><span>Total Weight</span></div></div>
+</div>
+
+
+
+<dialog id="optDlg" onclick="if(event.target===this)this.close()"><b>Options</b><br><br>
+<label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;padding:4px 0"><span>Dark Mode</span><input type="checkbox" id="darkChk" style="width:auto;margin:0" onchange="setDark(this.checked);saveLoc()"></label>
+<div style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Max Width</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;padding-top:10px">
+  <button id="wS" class="tonal wbtn" onclick="setW('s');saveLoc()">Small</button>
+  <button id="wM" class="tonal wbtn" onclick="setW('m');saveLoc()">Medium</button>
+  <button id="wL" class="tonal wbtn" onclick="setW('l');saveLoc()">Large</button>
+</div>
+<div style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Inventory Order</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;padding-top:10px">
+  <button class="tonal" onclick="sortBy('az')">A–Z</button>
+</div>
+<div style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Import/Export</div>
+<div style="margin:10px 0;padding-top:10px">
+  <input type="file" id="fIn" accept=".txt" hidden onchange="loadTxt(event)">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+    <button class="tonal" onclick="fIn.click()">Import .txt</button>
+    <button class="tonal" onclick="saveTxt()">Export .txt</button>
+  </div>
+  <div style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Manage LocalStorage</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:10px">
+    <button class="tonal" onclick="saveLoc()">Save</button>
+    <button class="danger" onclick="clrLoc()">Clear Cache</button>
+  </div>
+  <div id="optSv" style="font-size:11px;color:var(--sub);margin-bottom:8px;padding-top:10px">Auto-save: Not saved yet</div>
+</div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="tonal" onclick="optDlg.close()">Close</button></div></dialog>
+
+<dialog id="addDlg" onclick="if(event.target===this)this.close()"><b id="dlgT">Add Filament</b><br><br>
+<select id="bSel"></select><select id="mSel"></select><input id="col" placeholder="Color">
+<div id="qaRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><select id="qty"></select><select id="stat"><option value="st">Storage</option><option value="iu">In Use</option></select></div>
+<label style="display:flex;align-items:center;gap:6px;margin:2px 0 8px;cursor:pointer;font-weight:600"><input type="checkbox" id="isSmp" style="width:auto;margin:0" onchange="wRow.style.display=this.checked?'none':'flex'">Filament Sample</label>
+<div id="wRow" class="row" style="margin:4px 0 10px"><input id="wt" type="range" style="flex:1;margin:0" oninput="wV.textContent=(+this.value).toFixed(2)+' kg'"><b id="wV" style="color:#3b82f6">1.00 kg</b></div>
+<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="tonal" onclick="addDlg.close()">Cancel</button><button id="dlgB" onclick="saveRoll()">+ Add</button></div></dialog>
+
+<dialog id="colDlg" onclick="if(event.target===this)this.close()"><b>Filament Color</b><br><br>
+<div class="row" style="margin-bottom:8px"><input type="color" id="cPick" style="width:48px;height:36px;padding:2px;margin:0;cursor:pointer" oninput="cTxt.value=this.value"><input id="cTxt" placeholder="#ff5500 or 255, 85, 0" style="flex:1;margin:0" oninput="syncPick(this.value)"></div>
+<div class="row"><button class="danger" onclick="cTxt.value='';saveCol()">Clear</button><div class="row"><button class="tonal" onclick="colDlg.close()">Cancel</button><button onclick="saveCol()">Apply</button></div></div></dialog>
+
+<dialog id="tmpDlg" onclick="if(event.target===this)this.close()"><b>Print Temperatures (°C)</b><br><br>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+  <div><label style="font-size:11px;color:var(--sub)">Nozzle (°C)</label><input id="tNoz" type="number" placeholder="210" style="margin:2px 0 0"></div>
+  <div><label style="font-size:11px;color:var(--sub)">Bed (°C)</label><input id="tBed" type="number" placeholder="60" style="margin:2px 0 0"></div>
+</div>
+<div class="row"><button class="danger" onclick="tNoz.value='';tBed.value='';saveTmp()">Clear</button><div class="row"><button class="tonal" onclick="tmpDlg.close()">Cancel</button><button onclick="saveTmp()">Apply</button></div></div></dialog>
+
+
+<dialog id="prtDlg" style="width:440px" onclick="if(event.target===this)this.close()"><b>Manage Printers</b><br><br>
+<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px">
+  <input id="pName" placeholder="Printer name (e.g. Bambu P1S)" style="margin:0">
+  <select id="pSlots" style="width:auto;margin:0">
+    <option value="4">4 Colors</option>
+    <option value="7">7 Colors</option>
+    <option value="9">9 Colors</option>
+  </select>
+</div>
+<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px">
+  <input id="pIp" placeholder="IP Address (optional, e.g. 192.168.1.50)" style="margin:0">
+  <button onclick="addPrinter()">+ Add</button>
+</div>
+<div id="prtList" style="max-height:60vh;overflow-y:auto"></div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="tonal" onclick="prtDlg.close()">Close</button></div></dialog>
+
+<dialog id="amsDlg" class="wide-dlg" onclick="if(event.target===this)this.close()">
+<div class="row" style="margin-bottom:8px"><b>🖨️ AMS Slot Assignment</b><button id="bAmsPrt" class="tonal btn-xs" onclick="amsDlg.close();openPrinters()">+ Manage Printers</button></div>
+<div id="amsRollInfo" style="background:var(--stat);padding:8px 10px;border-radius:10px;margin-bottom:10px;font-size:12px"></div>
+<div id="amsSlotList" class="dlg-grid" style="max-height:70vh;overflow-y:auto"></div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="tonal" onclick="amsDlg.close()">Done</button></div></dialog>
+
+<dialog id="slotPickDlg" class="wide-dlg" style="width:500px" onclick="if(event.target===this)this.close()">
+<div class="row" style="margin-bottom:8px"><b id="spTitle">Slot #1</b><button id="spUnlBtn" class="danger btn-xs" style="display:none" onclick="unloadPickedSlot()">Unload</button></div>
+<div id="spCurInfo" style="background:var(--stat);padding:8px 10px;border-radius:10px;margin-bottom:8px;font-size:12px"></div>
+<div id="spRollList" style="max-height:65vh;overflow-y:auto;display:grid;gap:6px"></div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="tonal" onclick="slotPickDlg.close()">Close</button></div></dialog>
+
+<div id="prtOvCard" class="card">
+  <div class="row">
+    <b>Printfarm</b>
+    <div class="row">
+      <button id="bOvPrt" class="tonal" onclick="openPrinters()">Manage Printers</button>
+      <button id="bOvTog" class="tonal" onclick="togOv()">Hide</button>
+    </div>
+  </div>
+  <div id="prtOvGrid" class="ov-wrap"></div>
+</div>
+
+<div class="card"><div class="row"><b>Inventory</b><div class="row"><button onclick="openAdd()" class="tonal">Add Filament</button><input id="srch" placeholder="🔍 Search..." oninput="render()" style="width:150px;margin:0;border-radius:99px"></div></div>
+<table><thead><tr><th onclick="sortBy('b')">Brand</th><th onclick="sortBy('m')">Material</th><th onclick="sortBy('c')">Color</th><th onclick="sortBy('q')">Total Quantity</th><th onclick="sortBy('iu')">Allocation</th><th onclick="sortBy('w')">Spool Size (kg)</th><th onclick="sortBy('t')">Total (kg)</th></tr></thead><tbody id="list"></tbody></table></div>
+<div id="ctx"><div onclick="ctxAct('edit')">✏️ Edit Row</div><div id="cRet" onclick="ctxAct('ret')">↩️ Return 1 to Storage</div><div id="cEmp" onclick="ctxAct('emp')" style="color:#ef4444">🗑️ Empty 1</div><span id="cTags"></span><div onclick="addCustomTag()">➕ Custom Tag...</div><div onclick="ctxAct('del')" style="color:#ef4444">❌ Delete</div></div>
+
+
+
+<script>
+// === EDIT LISTS & TAGS HERE ===
+const BRANDS = ["Bambu Lab","Prusament","Filament Unger","Redline Filament","eSUN","IEMAI","Amazon Basics","Polymaker","Overture","Sunlu","Goedis","Kaisertech","Amolen"];
+const MATS = ["PLA","PLA+","PLA Basic","PLA Matte","PLA Pure","PETG","ABS","ABS+","ASA","ASA CF","TPU","PA","PC"];
+const MAX_Q = 10, DEF_Q = 1, SLIDER = {min:.05, max:5, step:.05, def:1};
+const WIDTHS = {s:'920px', m:'1200px', l:'1450px'};
+const TAGS = [
+  {id:'special', name:'SPECIAL', bg:'#fef3c7', fg:'#b45309'},
+  {id:'eol', name:'EOL', bg:'#fee2e2', fg:'#b91c1c'},
+  {id:'outdated', name:'OUTDATED', bg:'#fee2e2', fg:'#b91c1c'},
+  {id:'silk', name:'SILK', bg:'#90e0ef', fg:'#0077b6'},
+  {id:'mysticsilk', name:'MYSTIC SILK', bg:'#90e0ef', fg:'#0077b6'},
+  {id:'glitter', name:'GLITTER', bg:'#cce5ff', fg:'#0059b3'},
+  {id:'transparent', name:'TRANSPARENT', bg:'lightgrey', fg:'grey'}
+];
+// ==============================
+const QTYS=Array.from({length:MAX_Q+1},(_,i)=>i),STORE='filament_inv_v1';
+let rolls=[],printers=[],prtStatus={},undoStack=[],sCol='',sAsc=1,cId=0,eId=0,amsRollId=0,pickPid=0,pickIdx=0,flt='all',dark=0,mw='m',locked=1,ovOpen=1;
+
+const togLock=()=>{locked=locked?0:1;document.body.classList.toggle('locked',!!locked);bLock.textContent=locked?'🔒':'🔓';bLock.classList.toggle('tonal',!!locked)};
+const togOv=()=>{ovOpen=ovOpen?0:1;prtOvGrid.style.display=ovOpen?'flex':'none';bOvTog.textContent=ovOpen?'Hide':'Show';saveLoc()};
+bSel.innerHTML=BRANDS.map(x=>`<option>${x}</option>`).join('');mSel.innerHTML=MATS.map(x=>`<option>${x}</option>`).join('');
+qty.innerHTML=QTYS.map(x=>`<option value="${x}" ${x===DEF_Q?'selected':''}>${x} pcs</option>`).join('');
+Object.assign(wt,{min:SLIDER.min,max:SLIDER.max,step:SLIDER.step,value:SLIDER.def});wV.textContent=SLIDER.def.toFixed(2)+' kg';
+
+const setDark=v=>{dark=v?1:0;darkChk.checked=!!dark;document.body.classList.toggle('dark',!!dark)};
+const setW=k=>{mw=WIDTHS[k]?k:'m';document.documentElement.style.setProperty('--mw',WIDTHS[mw]);['s','m','l'].forEach(x=>document.getElementById('w'+x.toUpperCase()).classList.toggle('on',x===mw))};
+const setSavedTxt=ts=>{const t=ts?`Browser saved: ${ts}`:'Browser storage: Not saved yet';lastSv.textContent=t;optSv.textContent=t};
+const saveLoc=()=>{const saved=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});try{localStorage.setItem(STORE,JSON.stringify({dark,mw,sCol,sAsc,ovOpen,saved,rolls,printers}));setSavedTxt(saved)}catch{}};
+const pushUndo=()=>{undoStack.push(JSON.stringify({rolls,printers}));bUndo.style.display='inline-block'};
+const undoDel=()=>{if(!undoStack.length)return;const prev=JSON.parse(undoStack.pop());rolls=prev.rolls;printers=prev.printers||[];bUndo.style.display=undoStack.length?'inline-block':'none';syncAmsCounts();saveLoc();render();pingAllPrinters()};
+const sortBy=c=>{sAsc=sCol===c?-sAsc:1;sCol=c;saveLoc();render()},togF=k=>{flt=flt===k?'all':k;render()},isEol=r=>(r.tags||[]).some(t=>t.toLowerCase()==='eol');
+const hasAnyInUse=()=>rolls.some(r=>(+r.iu||0)>0);
+const isFourSlotType=p=>(p.base===4||(!p.base&&(p.slots||[]).length%4===0));
+const sortPrintersList=()=>{printers.sort((a,b)=>(isFourSlotType(a)?0:1)-(isFourSlotType(b)?0:1)||((a.slots||[]).length)-((b.slots||[]).length))};
+const getSlotLvl=(p,idx)=>((p.levels&&p.levels[idx])||100);
+const slotLabel=(p,idx)=>isFourSlotType(p)&&p.slots.length>4?`${['A','B','C','D'][Math.floor(idx/4)]}${(idx%4)+1}`:`#${idx+1}`;
+
+async function pingPrinter(p){
+  const ip=(p.ip||'').trim();
+  if(!ip){delete prtStatus[p.id];return;}
+  if(!prtStatus[p.id])prtStatus[p.id]='checking';
+  let ok=false;
+  try{
+    const res=await fetch(`ping.php?ip=${encodeURIComponent(ip)}`,{cache:'no-store'});
+    if(res.ok){
+      const data=await res.json();
+      ok=!!data.online;
+    }
+  }catch{
+    const clean=ip.replace(/^https?:\/\//i,'').replace(/\/.*$/,'');
+    try{
+      const ctrl=new AbortController();
+      const t=setTimeout(()=>ctrl.abort(),3000);
+      await fetch(`http://${clean}/`,{mode:'no-cors',cache:'no-store',signal:ctrl.signal});
+      clearTimeout(t);
+      ok=true;
+    }catch{ok=false;}
+  }
+  const next=ok?'online':'offline';
+  if(prtStatus[p.id]!==next){
+    prtStatus[p.id]=next;
+    renderOverview();
+    if(prtDlg.open)renderPrinters();
+  }
+}
+
+function pingAllPrinters(){
+  printers.forEach(p=>{if((p.ip||'').trim())pingPrinter(p);});
+}
+
+function syncAmsCounts(){
+  const counts={};
+  printers.forEach(p=>(p.slots||[]).forEach(rid=>{if(rid)counts[rid]=(counts[rid]||0)+1}));
+  rolls.forEach(r=>{r.ams=counts[r.id]||0});
+}
+
+function getRollSlots(rid){
+  const res=[];
+  printers.forEach(p=>(p.slots||[]).forEach((s,idx)=>{if(s===rid)res.push(`${p.name} ${slotLabel(p,idx)} (${getSlotLvl(p,idx)}%)`)}));
+  return res;
+}
+
+function getContrast(hex){
+  if(!hex||!hex.startsWith('#')||hex.length<7)return'#1f1f1f';
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return((r*299+g*587+b*114)/1000)>=140?'#1f1f1f':'#ffffff';
+}
+
+function makeAmsTile(p,rid,idx,anyIu){
+  const r=rid?rolls.find(x=>x.id===rid):null;
+  const numTxt=isFourSlotType(p)?`#${(idx%4)+1}`:`#${idx+1}`;
+  const lblTxt=slotLabel(p,idx);
+  if(!r){
+    return`<div class="ams-unit"><div class="ams-tile empty ${!anyIu?'off':''}" title="${anyIu?`Empty Slot ${lblTxt} (Click to assign filament)`:'Move a spool to In Use first'}" onclick="openSlotPick(${p.id},${idx})"><span class="ams-num">${numTxt}</span><span class="ams-mat" style="font-size:16px;font-weight:400">+</span><span class="ams-bot">&nbsp;</span></div><div class="ams-stem"></div><div class="ams-lbl">Empty</div></div>`;
+  }
+  const lvl=getSlotLvl(p,idx);
+  const bg=r.rgb||'#cbd5e1';
+  const fg=getContrast(bg);
+  const topFg=lvl===100?fg:'var(--txt)';
+  const shortMat=(r.m||'PLA').split(' ')[0];
+  const stemCol=r.rgb&&r.rgb.toLowerCase()!=='#ffffff'?r.rgb:'var(--inp)';
+  return`<div class="ams-unit"><div class="ams-tile" title="${lblTxt}: ${r.b} ${r.m} — ${r.c} (${lvl}% full · Click to adjust level or unload)" onclick="openSlotPick(${p.id},${idx})"><div class="ams-fill" style="height:${lvl}%;background:${bg}"></div><span class="ams-num" style="color:${topFg}">${numTxt}</span><span class="ams-mat ${lvl<100?'pill':''}" style="${lvl===100?`color:${fg}`:''}">${shortMat}</span><span class="ams-bot" style="color:${fg}"><span>${lvl}%</span><span>✎</span></span></div><div class="ams-stem" style="background:${stemCol}"></div><div class="ams-lbl" title="${r.b} · ${r.c}">${r.c}</div></div>`;
+}
+
+
+function renderPrinterCard(p,anyIu){
+  const slots=p.slots||[];
+  const used=slots.filter(Boolean).length;
+  const len=slots.length;
+  let rows=[];
+  if(isFourSlotType(p)){
+    for(let u=0;u<len;u+=4){
+      rows.push({tag:len>4?['A','B','C','D'][u/4]:'',items:slots.slice(u,u+4).map((r,i)=>({r,i:u+i}))});
+    }
+  }else if(len===7){
+    rows=[
+      {tag:'',items:[1,3,5].map(i=>({r:slots[i],i}))},
+      {tag:'',items:[0,2,4,6].map(i=>({r:slots[i],i}))}
+    ];
+  }else if(len===9){
+    rows=[
+      {tag:'',items:[1,3,5,7].map(i=>({r:slots[i],i}))},
+      {tag:'',items:[0,2,4,6,8].map(i=>({r:slots[i],i}))}
+    ];
+  }else{
+    rows=[{tag:'',items:slots.map((r,i)=>({r,i}))}];
+  }
+  const visualHtml=rows.map(rw=>`<div class="ams-row">${rw.tag?`<span class="ams-tag" title="AMS ${rw.tag}">${rw.tag}</span>`:''}${rw.items.map(x=>makeAmsTile(p,x.r,x.i,anyIu)).join('')}</div>`).join('');
+  const amsBadge=isFourSlotType(p)&&len>4?` · ${len/4} AMS`:'';
+  let stBadge='';
+  if((p.ip||'').trim()){
+    const st=prtStatus[p.id]||'checking';
+    if(st==='online')stBadge=`<span class="p-st on" title="IP: ${p.ip} (Click to ping now)" onclick="pingPrinter(printers.find(x=>x.id===${p.id}))">Online</span>`;
+    else if(st==='offline')stBadge=`<span class="p-st off" title="IP: ${p.ip} unreachable (Click to ping now)" onclick="pingPrinter(printers.find(x=>x.id===${p.id}))">Offline</span>`;
+    else stBadge=`<span class="p-st chk" title="Pinging ${p.ip}...">Checking...</span>`;
+  }
+  return`<div class="p-card"><div class="row"><div><b>${p.name}</b>${stBadge}</div><span style="font-size:11px;color:var(--sub)">${used}/${len} loaded${amsBadge}</span></div><div class="ams-visual">${visualHtml}</div></div>`;
+}
+
+function renderOverview(){
+  prtOvGrid.style.display=ovOpen?'flex':'none';
+  bOvTog.textContent=ovOpen?'Hide':'Show';
+  if(!printers.length){
+    prtOvGrid.innerHTML='<div style="font-size:12px;color:var(--sub);padding:4px 2px">No printers added yet. Move a spool to In Use and click <b>+ Manage</b> to add one.</div>';
+    return;
+  }
+  sortPrintersList();
+  const anyIu=hasAnyInUse();
+  if(printers.length<=3){
+    prtOvGrid.innerHTML=`<div class="ov-grid single-row">${printers.map(p=>renderPrinterCard(p,anyIu)).join('')}</div>`;
+    return;
+  }
+  const p4=printers.filter(p=>isFourSlotType(p));
+  const pMulti=printers.filter(p=>!isFourSlotType(p));
+  let html='';
+  if(p4.length)html+=`<div class="ov-grid">${p4.map(p=>renderPrinterCard(p,anyIu)).join('')}</div>`;
+  if(pMulti.length)html+=`<div class="ov-grid">${pMulti.map(p=>renderPrinterCard(p,anyIu)).join('')}</div>`;
+  prtOvGrid.innerHTML=html;
+}
+
+function render(){
+  syncAmsCounts();
+  const anyIu=hasAnyInUse();
+  bOvPrt.disabled=!anyIu;
+  bOvPrt.title=anyIu?'Manage Printers & AMS Slots':'Move at least 1 spool to "In Use" to enable Printers';
+  if(typeof bAmsPrt!=='undefined')bAmsPrt.disabled=!anyIu;
+  renderOverview();
+  const q=srch.value.toLowerCase();
+  bSp.classList.toggle('act',flt==='sp');bEm.classList.toggle('act',flt==='emp');bSm.classList.toggle('act',flt==='smp');
+  const qM=rolls.filter(r=>`${r.b} ${r.m} ${r.c} ${(r.tags||[]).join(' ')} ${r.smp?'sample':''}`.toLowerCase().includes(q));
+  const sp=qM.filter(r=>!r.smp&&!isEol(r)),sm=qM.filter(r=>r.smp);
+  cSp.textContent=`📦 ${sp.reduce((s,r)=>s+(+r.st||0),0)} • 🪜 ${sp.reduce((s,r)=>s+(+r.iu||0),0)} • 🖨️ ${sp.reduce((s,r)=>s+(+r.ams||0),0)}`;
+  cEm.textContent=sp.filter(r=>!(r.st+r.iu+(r.ams||0))&&!isEol(r)).length;
+  cSm.textContent=sm.reduce((s,r)=>s+r.st+r.iu+(r.ams||0),0);
+  cKg.textContent=sp.reduce((s,r)=>s+(r.st+r.iu+(r.ams||0))*r.w,0).toFixed(2)+' kg';
+  let sh=qM.filter(r=>flt==='all'||(flt==='sp'?!r.smp&&!isEol(r):(flt==='smp'?r.smp:!(r.st+r.iu+(r.ams||0))&&!isEol(r)&&!r.smp)));
+  if(sCol)sh.sort((a,b)=>{const g=x=>sCol==='az'?`${x.b} ${x.m} ${x.c}`:(sCol==='q'?x.st+x.iu+(x.ams||0):(sCol==='t'?(x.st+x.iu+(x.ams||0))*x.w:x[sCol]));return(typeof g(a)==='number'?g(a)-g(b):String(g(a)).localeCompare(String(g(b))))*sAsc});
+  list.innerHTML=sh.map(r=>{
+    r.ams=r.ams||0;const cq=r.st+r.iu+r.ams;
+    const canAms=(r.iu>0)||(r.ams>0);
+    const assigned=getRollSlots(r.id);
+    const amsTip=!canAms?'Move a spool to "In Use" first':(assigned.length?`Loaded in: ${assigned.join(', ')} (Click to manage slots)`:'Click to assign an In Use spool to a Printer AMS slot');
+    const tHtml=(r.tags||[]).map(tid=>{const t=TAGS.find(x=>x.id===tid)||{name:tid.toUpperCase(),bg:'#e0f2fe',fg:'#0369a1'};return`<span class="tag" style="background:${t.bg};color:${t.fg}">${t.name}</span>`}).join('');
+    return`<tr class="${isEol(r)?'eol':(!cq?'empty':'')}" oncontextmenu="oCtx(event,${r.id})"><td><b>${r.b}</b>${r.smp?'<span class="tag smp">SAMPLE</span>':''}${tHtml}</td><td>${r.m}<span class="temp" title="Click to set Nozzle / Bed temp" onclick="openTmp(${r.id})">${r.nz||r.bd?`${r.nz||'-'}°/${r.bd||'-'}°`:'+'}</span></td><td><span class="cbtn"><span class="swatch" title="Click to set RGB/Hex color" style="background:${r.rgb||'transparent'}" onclick="openCol(${r.id})"></span>${r.c}</span></td><td><div style="display:inline-flex;align-items:center;gap:5px"><span class="chip st ${!cq?'dim':''}" title="Remove 1 spool" onclick="adjQ(${r.id},-1)">−</span><b style="min-width:14px">${cq}</b><span class="chip st" title="Add 1 spool to Storage" onclick="adjQ(${r.id},1)">+</span></div></td><td><span class="chip st ${!r.st?'dim':''}" title="In Storage (Click to move 1 to In Use)" onclick="mv(${r.id},1)">📦 ${r.st}</span> <span class="chip iu ${!r.iu?'dim':''}" title="In Use (Click to return 1 to Storage)" onclick="mv(${r.id},-1)">🪜 ${r.iu}</span> <span class="chip am ${!r.ams?'dim':''} ${!canAms?'off':''}" title="${amsTip}" onclick="openAmsMenu(${r.id})">🖨️ ${r.ams}</span></td><td>${r.smp?'-':(+r.w).toFixed(2)}</td><td><b>${r.smp?'-':(cq*r.w).toFixed(2)}</b></td></tr>`;
+  }).join('');
+}
+
+
+function openPrinters(){
+  if(!hasAnyInUse())return;
+  pName.value='';pIp.value='';renderPrinters();prtDlg.showModal();
+}
+
+function addPrinter(){
+  const name=pName.value.trim();
+  if(!name)return alert('Enter printer model name');
+  const ip=pIp.value.trim();
+  const count=parseInt(pSlots.value)||4;
+  const p={id:Date.now(),name,ip,base:count,slots:Array(count).fill(null),levels:Array(count).fill(100)};
+  printers.push(p);
+  sortPrintersList();
+  pName.value='';pIp.value='';saveLoc();renderPrinters();renderOverview();
+  if(ip)pingPrinter(p);
+}
+
+function setPrinterIp(pid,val){
+  const p=printers.find(x=>x.id===pid);
+  if(!p)return;
+  p.ip=val.trim();
+  delete prtStatus[pid];
+  saveLoc();renderOverview();
+  if(p.ip)pingPrinter(p);
+  else if(prtDlg.open)renderPrinters();
+}
+
+function addAmsUnit(pid){
+  const p=printers.find(x=>x.id===pid);
+  if(!p||!isFourSlotType(p)||p.slots.length>=16)return;
+  p.base=4;
+  p.slots.push(null,null,null,null);
+  if(!Array.isArray(p.levels))p.levels=Array(p.slots.length-4).fill(100);
+  p.levels.push(100,100,100,100);
+  sortPrintersList();saveLoc();render();
+  if(prtDlg.open)renderPrinters();
+  if(amsDlg.open)renderAmsMenu();
+}
+
+function remAmsUnit(pid){
+  const p=printers.find(x=>x.id===pid);
+  if(!p||!isFourSlotType(p)||p.slots.length<=4)return;
+  const last4=p.slots.slice(-4);
+  if(last4.some(Boolean)&&!confirm('Remove the last 4-slot AMS unit? Any spools inside it will return to In Use.'))return;
+  pushUndo();
+  last4.forEach(rid=>{if(rid){const r=rolls.find(x=>x.id===rid);if(r)r.iu=(r.iu||0)+1;}});
+  p.slots.splice(-4,4);
+  if(Array.isArray(p.levels))p.levels.splice(-4,4);
+  sortPrintersList();syncAmsCounts();saveLoc();render();
+  if(prtDlg.open)renderPrinters();
+  if(amsDlg.open)renderAmsMenu();
+}
+
+function delPrinter(pid){
+  const p=printers.find(x=>x.id===pid);
+  if(!p||!confirm(`Delete printer "${p.name}"? Any spools inside will return to In Use.`))return;
+  pushUndo();
+  (p.slots||[]).forEach(rid=>{if(rid){const r=rolls.find(x=>x.id===rid);if(r)r.iu=(r.iu||0)+1;}});
+  delete prtStatus[pid];
+  printers=printers.filter(x=>x.id!==pid);
+  syncAmsCounts();saveLoc();renderPrinters();render();
+}
+
+function setSlotLevel(pid,idx,lvl){
+  const p=printers.find(x=>x.id===pid);
+  if(!p)return;
+  if(!Array.isArray(p.levels))p.levels=Array((p.slots||[]).length).fill(100);
+  p.levels[idx]=lvl;
+  saveLoc();render();
+  if(amsDlg.open)renderAmsMenu();
+  if(slotPickDlg.open)openSlotPick(pid,idx);
+}
+
+function unassignSlot(pid,idx,fromAmsDlg){
+  const p=printers.find(x=>x.id===pid);
+  if(!p)return;
+  const rid=p.slots[idx];
+  if(rid){
+    const r=rolls.find(x=>x.id===rid);
+    if(r)r.iu=(r.iu||0)+1;
+    p.slots[idx]=null;
+    if(Array.isArray(p.levels))p.levels[idx]=100;
+    syncAmsCounts();saveLoc();render();
+    if(fromAmsDlg)renderAmsMenu();else if(prtDlg.open)renderPrinters();
+  }
+}
+
+function assignSlot(pid,idx,ridOverride){
+  const p=printers.find(x=>x.id===pid);
+  const targetId=ridOverride||amsRollId;
+  const r=rolls.find(x=>x.id===targetId);
+  if(!p||!r)return;
+  if((r.iu||0)<=0)return alert(`No free spools of ${r.b} ${r.c} in "In Use". Move a spool from Storage to In Use first.`);
+  const oldRid=p.slots[idx];
+  if(oldRid){const oldR=rolls.find(x=>x.id===oldRid);if(oldR)oldR.iu=(oldR.iu||0)+1;}
+  r.iu--;
+  p.slots[idx]=r.id;
+  if(!Array.isArray(p.levels))p.levels=Array((p.slots||[]).length).fill(100);
+  p.levels[idx]=100;
+  syncAmsCounts();saveLoc();render();
+  if(amsDlg.open)renderAmsMenu();
+}
+
+function lvlBtnsHtml(pid,idx,curLvl){
+  return`<span class="lvl-grp">${[100,50,25].map(v=>`<button class="lvl-btn ${curLvl===v?'on':''}" title="Set filament level to ${v}%" onclick="setSlotLevel(${pid},${idx},${v})">${v}%</button>`).join('')}</span>`;
+}
+
+function openSlotPick(pid,idx){
+  pickPid=pid;pickIdx=idx;
+  const p=printers.find(x=>x.id===pid);
+  if(!p)return;
+  const curId=p.slots[idx];
+  const cur=curId?rolls.find(x=>x.id===curId):null;
+  if(!cur&&!hasAnyInUse())return;
+  const curLvl=getSlotLvl(p,idx);
+  spTitle.textContent=`${p.name} · Slot ${slotLabel(p,idx)}`;
+  spUnlBtn.style.display=cur?'inline-block':'none';
+  if(cur){
+    spCurInfo.innerHTML=`<div class="row" style="margin-bottom:8px"><span class="cbtn"><span class="slot-dot" style="background:${cur.rgb||'transparent'}"></span><b>${cur.b} ${cur.m} — ${cur.c}</b></span></div>
+    <div class="row"><span style="color:var(--sub);font-size:11px">Remaining Level:</span><div class="lvl-grp">
+      <button class="lvl-btn ${curLvl===100?'on':''}" onclick="setSlotLevel(${pid},${idx},100)">100% Full</button>
+      <button class="lvl-btn ${curLvl===50?'on':''}" onclick="setSlotLevel(${pid},${idx},50)">50% Half</button>
+      <button class="lvl-btn ${curLvl===25?'on':''}" onclick="setSlotLevel(${pid},${idx},25)">25% Nearly Empty</button>
+    </div></div>`;
+  }else{
+    spCurInfo.innerHTML='<span style="color:var(--sub)">Slot is empty. Select an "In Use" roll below to load:</span>';
+  }
+  const availRolls=rolls.filter(r=>!isEol(r)&&((r.iu||0)>0));
+  spRollList.innerHTML=availRolls.length?availRolls.map(r=>`<div class="slot-row"><div style="display:flex;align-items:center;gap:6px"><span class="slot-dot" style="background:${r.rgb||'transparent'}"></span><span><b>${r.b}</b> ${r.m} · ${r.c} <small style="color:var(--sub)">(🪜 ${r.iu})</small></span></div><button class="btn-xs" onclick="pickSlotRoll(${r.id})">${cur?'Replace':'Load'}</button></div>`).join(''):'<div style="text-align:center;color:var(--sub);padding:12px">No other spools in "In Use".</div>';
+  if(!slotPickDlg.open)slotPickDlg.showModal();
+}
+
+function pickSlotRoll(rid){assignSlot(pickPid,pickIdx,rid);slotPickDlg.close();}
+function unloadPickedSlot(){unassignSlot(pickPid,pickIdx,false);slotPickDlg.close();}
+
+function renderPrinters(){
+  sortPrintersList();
+  if(!printers.length){
+    prtList.innerHTML='<div style="text-align:center;color:var(--sub);padding:16px">No printers added yet. Add a 4, 7, or 9 color printer above.</div>';
+    return;
+  }
+  prtList.innerHTML=printers.map(p=>{
+    const is4=isFourSlotType(p);
+    const amsCnt=p.slots.length/4;
+    const used=(p.slots||[]).filter(Boolean).length;
+    const amsBtns=is4?`<button class="tonal btn-xs" ${amsCnt>=4?'disabled':''} onclick="addAmsUnit(${p.id})">+ AMS (${amsCnt}/4)</button>${amsCnt>1?`<button class="tonal btn-xs" title="Remove last AMS unit" onclick="remAmsUnit(${p.id})">− AMS</button>`:''}`:'';
+    let stBadge='';
+    if((p.ip||'').trim()){
+      const st=prtStatus[p.id]||'checking';
+      stBadge=st==='online'?'<span class="p-st on">Online</span>':(st==='offline'?'<span class="p-st off">Offline</span>':'<span class="p-st chk">Checking...</span>');
+    }
+    return`<div class="p-card"><div class="row" style="margin-bottom:6px"><div><b>🖨️ ${p.name}</b>${stBadge}<div style="font-size:11px;color:var(--sub);margin-top:2px">${p.slots.length} slots · ${used} loaded</div></div><div style="display:flex;gap:4px;align-items:center">${amsBtns}<button class="danger btn-xs" onclick="delPrinter(${p.id})">Delete</button></div></div><input value="${(p.ip||'').replace(/"/g,'&quot;')}" placeholder="IP Address (optional)" style="margin:0;font-size:12px" onchange="setPrinterIp(${p.id},this.value)"></div>`;
+  }).join('');
+}
+
+function openAmsMenu(rid){
+  const r=rolls.find(x=>x.id===rid);
+  if(!r||((r.iu||0)<=0&&(r.ams||0)<=0))return;
+  amsRollId=rid;renderAmsMenu();amsDlg.showModal();
+}
+
+function renderAmsMenu(){
+  sortPrintersList();
+  const r=rolls.find(x=>x.id===amsRollId);
+  if(!r)return;
+  const avail=r.iu||0;
+  amsRollInfo.innerHTML=`<div class="row"><span class="cbtn"><span class="slot-dot" style="background:${r.rgb||'transparent'}"></span><b>${r.b} ${r.m} — ${r.c}</b></span><span>In Use Available: <b>${avail}</b> (🪜)</span></div>`;
+  if(!printers.length){
+    amsSlotList.innerHTML=`<div style="text-align:center;color:var(--sub);padding:16px;grid-column:1/-1">No printers configured yet.<br><br><button ${!hasAnyInUse()?'disabled':''} onclick="amsDlg.close();openPrinters()">+ Add Your First Printer</button></div>`;
+    return;
+  }
+  amsSlotList.innerHTML=printers.map(p=>{
+    const is4=isFourSlotType(p);
+    const amsCnt=p.slots.length/4;
+    const amsBtns=is4?`<button class="tonal btn-xs" ${amsCnt>=4?'disabled':''} onclick="addAmsUnit(${p.id})">+ AMS (${amsCnt}/4)</button>`:'';
+    const slotsHtml=(p.slots||[]).map((sid,idx)=>{
+      const cur=sid?rolls.find(x=>x.id===sid):null;
+      const isThis=sid===r.id;
+      const lvl=getSlotLvl(p,idx);
+      const hdr=(is4&&p.slots.length>4&&idx%4===0)?`<div class="ams-subhdr"><span>AMS Unit ${['A','B','C','D'][idx/4]}</span></div>`:'';
+      let actBtn='';
+      if(isThis)actBtn=`<div style="display:flex;align-items:center;gap:4px">${lvlBtnsHtml(p.id,idx,lvl)}<button class="danger btn-xs" onclick="unassignSlot(${p.id},${idx},true)">Unload</button></div>`;
+      else if(avail>0)actBtn=`<button class="${cur?'tonal':''} btn-xs" onclick="assignSlot(${p.id},${idx})">${cur?'Replace':'Assign'}</button>`;
+      else actBtn=`<span style="font-size:11px;color:var(--sub)">None in Use</span>`;
+      return`${hdr}<div class="slot-row" style="${isThis?'border-color:#b45309;background:var(--stat)':''}"><div style="display:flex;align-items:center;gap:6px;overflow:hidden"><b style="color:var(--sub);min-width:22px">${slotLabel(p,idx)}</b>${cur?`<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cur.b} ${cur.m} · ${cur.c}</span>`:'<span style="color:var(--sub)">Empty</span>'}</div>${actBtn}</div>`;
+    }).join('');
+    return`<div class="p-card"><div class="row" style="margin-bottom:4px"><b>🖨️ ${p.name} <span style="font-weight:400;color:var(--sub)">(${p.slots.length} slots)</span></b>${amsBtns}</div><div class="slot-grid">${slotsHtml}</div></div>`;
+  }).join('');
+}
+
+
+const oCtx=(e,id)=>{e.preventDefault();const r=rolls.find(x=>x.id===id);if(!r)return;cId=id;const act=r.iu+(r.ams||0);cRet.style.display=cEmp.style.display=act?'block':'none';const extra=(r.tags||[]).filter(tid=>!TAGS.some(t=>t.id===tid)).map(tid=>({id:tid,name:tid.toUpperCase()}));cTags.innerHTML=TAGS.concat(extra).map(t=>`<div onclick="togT('${t.id.replace(/'/g,"\\'")}')">${(r.tags||[]).includes(t.id)?'✅':'🏷️'} Toggle ${t.name}</div>`).join('');ctx.style.display='block';const x=Math.min(e.clientX,innerWidth-ctx.offsetWidth-6),y=Math.min(e.clientY,innerHeight-ctx.offsetHeight-6);Object.assign(ctx.style,{left:Math.max(6,x)+'px',top:Math.max(6,y)+'px'})};
+const togT=tid=>{const r=rolls.find(x=>x.id===cId);if(!r)return;r.tags=r.tags||[];r.tags=r.tags.includes(tid)?r.tags.filter(x=>x!==tid):r.tags.concat(tid);saveLoc();render()};
+const addCustomTag=()=>{const name=prompt('Enter custom tag name:');if(!name||!name.trim())return;const tid=name.trim().toUpperCase();const r=rolls.find(x=>x.id===cId);if(r){r.tags=r.tags||[];if(!r.tags.includes(tid))r.tags.push(tid);saveLoc();render()}};
+const ctxAct=a=>{const r=rolls.find(x=>x.id===cId);if(!r)return;if(a==='edit')openEdit(r);else if(a==='del'){if(confirm(`Delete ${r.b} ${r.m} ${r.c}?`)){pushUndo();printers.forEach(p=>p.slots.forEach((s,i)=>{if(s===cId){p.slots[i]=null;if(p.levels)p.levels[i]=100}}));rolls=rolls.filter(x=>x.id!==cId);saveLoc();render()}}else{if(r.iu)r.iu--;else if(r.ams){let cleared=false;printers.forEach(p=>p.slots.forEach((s,i)=>{if(!cleared&&s===cId){p.slots[i]=null;if(p.levels)p.levels[i]=100;cleared=true}}));syncAmsCounts()}else return;if(a==='ret')r.st++;saveLoc();render()}};
+const openAdd=()=>{eId=0;dlgT.textContent='Add Filament';dlgB.textContent='Add';qaRow.style.display='grid';col.value='';qty.value=DEF_Q;stat.value='st';isSmp.checked=false;wRow.style.display='flex';wt.value=SLIDER.def;wV.textContent=SLIDER.def.toFixed(2)+' kg';addDlg.showModal()};
+const openEdit=r=>{eId=r.id;dlgT.textContent='Edit Filament';dlgB.textContent='Save';qaRow.style.display='none';bSel.value=r.b;mSel.value=r.m;col.value=r.c;isSmp.checked=!!r.smp;wRow.style.display=r.smp?'none':'flex';wt.value=r.w;wV.textContent=(+r.w).toFixed(2)+' kg';addDlg.showModal()};
+const toHex=v=>{v=v.trim();if(/^#[0-9a-f]{6}$/i.test(v))return v;const m=v.match(/^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/);return m?'#'+[m[1],m[2],m[3]].map(n=>Math.min(255,+n).toString(16).padStart(2,'0')).join(''):''};
+const syncPick=v=>{const h=toHex(v);if(h)cPick.value=h};
+const openCol=id=>{cId=id;const r=rolls.find(x=>x.id===id);cTxt.value=r.rgb||'';cPick.value=toHex(r.rgb||'')||'#0b57d0';colDlg.showModal()};
+const saveCol=()=>{const r=rolls.find(x=>x.id===cId);if(r){const v=cTxt.value.trim();r.rgb=toHex(v)||v;saveLoc();render()}colDlg.close()};
+const openTmp=id=>{cId=id;const r=rolls.find(x=>x.id===id);tNoz.value=r.nz||'';tBed.value=r.bd||'';tmpDlg.showModal()};
+const saveTmp=()=>{const r=rolls.find(x=>x.id===cId);if(r){r.nz=tNoz.value.trim();r.bd=tBed.value.trim();saveLoc();render()}tmpDlg.close()};
+const saveRoll=()=>{if(!col.value.trim())return alert("Enter color");const q=+qty.value,st=stat.value==='st'?q:0,iu=stat.value==='iu'?q:0,smp=isSmp.checked?1:0;if(eId){const r=rolls.find(x=>x.id===eId);Object.assign(r,{b:bSel.value,m:mSel.value,c:col.value.trim(),smp,w:+wt.value})}else rolls.push({id:Date.now(),b:bSel.value,m:mSel.value,c:col.value.trim(),st,iu,ams:0,smp,w:+wt.value,tags:[],rgb:'',nz:'',bd:''});addDlg.close();saveLoc();render()};
+
+
+
+const mv=(id,d)=>{const r=rolls.find(x=>x.id===id);if(!r)return;if(d===1&&r.st){r.st--;r.iu++}else if(d===-1&&r.iu){r.iu--;r.st++}saveLoc();render()};
+const adjQ=(id,d)=>{const r=rolls.find(x=>x.id===id);if(!r)return;if(d>0)r.st=(+r.st||0)+1;else if(r.st>0)r.st--;else if(r.iu>0)r.iu--;else if(r.ams>0){let cleared=false;printers.forEach(p=>p.slots.forEach((s,i)=>{if(!cleared&&s===id){p.slots[i]=null;if(p.levels)p.levels[i]=100;cleared=true}}));syncAmsCounts()}saveLoc();render()};
+
+const parseData=(txt,isBrowser)=>{
+  const p=JSON.parse(txt);
+  if(!Array.isArray(p)){
+    if(typeof p.dark!=='undefined')setDark(p.dark);
+    if(p.mw)setW(p.mw);
+    if(typeof p.sCol!=='undefined'){sCol=p.sCol;sAsc=p.sAsc||1}
+    if(typeof p.ovOpen!=='undefined')ovOpen=p.ovOpen?1:0;
+    if(isBrowser&&p.saved)setSavedTxt(p.saved);
+    printers=(Array.isArray(p.printers)?p.printers:[]).map(pr=>({...pr,ip:pr.ip||'',base:pr.base||((pr.slots||[]).length%4===0?4:(pr.slots||[]).length),levels:Array.isArray(pr.levels)?pr.levels:Array((pr.slots||[]).length).fill(100)}));
+    sortPrintersList();
+  }else{printers=[];}
+  rolls=(Array.isArray(p)?p:(p.rolls||[])).map(r=>({tags:r.tags||(r.eol?['eol']:[]),smp:r.smp?1:0,b:r.b||r.brand,m:r.m||r.mat,c:r.c||r.col,rgb:r.rgb||'',nz:r.nz||'',bd:r.bd||'',st:r.st??r.storage??0,iu:r.iu??r.inUse??0,ams:r.ams??0,w:r.w??r.wt??1,id:r.id||Date.now()+Math.random()}));
+  if(!printers.length){rolls.forEach(r=>{if(r.ams>0){r.iu+=r.ams;r.ams=0}})}
+  prtStatus={};syncAmsCounts();render();pingAllPrinters();
+};
+
+const clrLoc=()=>{if(confirm('Clear all saved data from browser storage?')){pushUndo();localStorage.removeItem(STORE);rolls=[];printers=[];prtStatus={};setSavedTxt('');render();optDlg.close()}};
+const saveTxt=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({dark,mw,sCol,sAsc,ovOpen,rolls,printers})],{type:'text/plain'}));a.download='filament.txt';a.click()};
+const loadTxt=e=>{const f=e.target.files.item(0);if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{parseData(ev.target.result,0);optDlg.close()}catch{alert("Invalid file")}};rd.readAsText(f);e.target.value=''};
+
+document.body.classList.add('locked');setW('m');setSavedTxt('');try{const s=localStorage.getItem(STORE);if(s)parseData(s,1)}catch{}
+render();pingAllPrinters();
+setInterval(pingAllPrinters,30000);
+</script></body></html>
+
+
+
