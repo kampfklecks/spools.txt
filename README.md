@@ -12,6 +12,9 @@ Your Inventory stays locked until you unlock it. This prevents changes by misscl
 <img width="231" height="79" alt="image" src="https://github.com/user-attachments/assets/0d36df71-2d49-4db1-991f-2d3a9f74846b" /><br>
 The Unlock/Lock Button is next to the Searchview.<br><br>
 
+NEW: 
+- AMS filament layout
+- Printer Online/Offline Check (currently under testing) Does need an selfhosted webserver to run the php and html file for checking anyother port than 80 or 443
 
 Features:<br>
 Add Filament:<br>
