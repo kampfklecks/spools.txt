@@ -1,12 +1,18 @@
 # spools.txt
 <img width="1449" height="655" alt="image" src="https://github.com/user-attachments/assets/29898191-5afb-4bf0-a189-6ef09f7117ef" />
 <br>
-<br>
-Your tiny local filament vault in your browser.<br>
-Track your filament storage locally, no cloud, no external servers. Only your web browser.
-
 DISCLAIMER: THIS PROJECT IS STILL UNDER DEVELOPEMENT. USE AT YOUR OWN RISK.<br><br>
 INFO: The filament brands are not associated with the project. This is my own little project to sort and track filament for 3d printing!<br><br>
+<br>
+Project structure:
+html-server: index.html, lang.js, ping.php files
+- multilingual
+- simple ping check printer ports for online/offline report (Function does require a webserver)
+- printer filament slot overview (no automatic sync with printer)
+
+html: index.html
+- only english
+- printer filament slot overview (no automatic sync with printer)
 
 Your Inventory stays locked until you unlock it. This prevents changes by missclicking.<br>
 <img width="231" height="79" alt="image" src="https://github.com/user-attachments/assets/0d36df71-2d49-4db1-991f-2d3a9f74846b" /><br>
