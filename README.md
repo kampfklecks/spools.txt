@@ -65,3 +65,11 @@
    py -m pyinstaller --noconsole --onefile --add-data ".\index.html;." --add-data ".\lang.js;." .\main.py
    ```
 
+---
+
+### ⚡ Use Prebuilt Version from Releases
+
+* **📦 All-in-One Executable:** A full version of **spools.txt** packaged into a single standalone file (`spools.exe`).
+* **📡 Bambu Lab MQTT Support:** Live syncing for reading printer **temperatures**, **AMS slots**, and **print status**.
+
+
