@@ -4,16 +4,16 @@
 DISCLAIMER: THIS PROJECT IS STILL UNDER DEVELOPEMENT. USE AT YOUR OWN RISK.<br><br>
 INFO: The filament brands are not associated with the project. This is my own little project to sort and track filament for 3d printing!<br><br>
 <br><br>
-Project structure:<br><br>
+Project structure:<br>
 html-server: index.html, lang.js, ping.php files<br>
 - multilingual<br>
 - simple ping check printer ports for online/offline report (Function does require a webserver)<br>
 - printer filament slot overview (no automatic sync with printer)<br>
-<br><br>
+<br>
 html: index.html<br>
 - only english<br>
 - printer filament slot overview (no automatic sync with printer)<br>
-<br><br>
+<br>
 Your Inventory stays locked until you unlock it. This prevents changes by missclicking.<br>
 <img width="231" height="79" alt="image" src="https://github.com/user-attachments/assets/0d36df71-2d49-4db1-991f-2d3a9f74846b" /><br>
 The Unlock/Lock Button is next to the Searchview.<br><br>
