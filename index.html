@@ -1,0 +1,1010 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Filament</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧵</text></svg>"><style>
+:root{--bg:#f8fafd;--card:#fff;--txt:#1f1f1f;--sub:#666;--brd:#eee;--inp:#ccc;--stat:#f8fafd;--emp:#ffedd5;--eol:#f1f5f9;--eolt:#64748b;--hov:#f1f3f4;--mw:900px}
+body.dark{--bg:#121316;--card:#1e2025;--txt:#e3e2e6;--sub:#9ca3af;--brd:#2d3038;--inp:#3f434d;--stat:#282a30;--emp:#432818;--eol:#252830;--eolt:#9ca3af;--hov:#2d3038}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--txt);max-width:var(--mw);margin:0 auto 14px;padding:0 10px;font-size:13px;transition:.15s}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 2px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:9px;box-shadow:0 1px 3px #0002}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat{background:var(--stat);padding:7px;border-radius:12px;transition:.15s}
+.stat b{display:block;font-size:13px;color:#3b82f6}.stat span{font-size:11px;color:var(--sub)}
+.click{cursor:pointer}.click:hover{filter:brightness(.95)}.act{background:#d3e3fd !important;color:#041e49;outline:2px solid #0b57d0}
+#bEm.act{background:#ffedd5 !important;color:#9a3412;outline-color:#c2410c}#bSm.act{background:#f3e8ff !important;color:#6b21a8;outline-color:#7e22ce}
+input,select{width:100%;padding:6px 8px;border:1px solid var(--inp);border-radius:8px;margin-bottom:6px;background:var(--card);color:var(--txt)}
+button{padding:6px 12px;border-radius:99px;border:none;font-weight:600;cursor:pointer;background:#0b57d0;color:#fff}
+button:hover{outline:1px solid #0b57d0}
+button:disabled{opacity:.45;cursor:not-allowed;outline:none}
+.tonal{background:#d3e3fd;color:#041e49}.danger{background:#fee2e2;color:#b91c1c}
+.wbtn.on{background:#0b57d0;color:#fff}
+dialog{border:none;border-radius:18px;padding:16px;width:360px;max-width:95vw;background:var(--card);color:var(--txt)}dialog::backdrop{background:#0006}
+dialog.wide-dlg{width:680px;max-width:95vw}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{padding:6px;border-bottom:1px solid var(--brd);text-align:left}th{font-size:11px;color:var(--sub);cursor:pointer}
+th:nth-child(4),td:nth-child(4){text-align:center}
+.empty td{background:var(--emp)}.eol td{background:var(--eol);color:var(--eolt)}
+.tag{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;display:inline-block}
+.smp{background:#f3e8ff;color:#7e22ce}.swatch{display:inline-block;width:25px;height:25px;border-radius:5px;border:1px solid #8885;flex-shrink:0;cursor:pointer}.swatch:hover{outline:1px solid #0b57d0}.cbtn{display:inline-flex;align-items:center;gap:7px}
+.temp{font-size:11px;color:var(--sub);background:var(--stat);padding:2px 6px;border-radius:6px;margin-left:5px;cursor:pointer;display:inline-block}.temp:hover{outline:1px solid #0b57d0}
+.chip{padding:3px 7px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;user-select:none}
+.dim{opacity:.4}body.locked .chip,body.locked .swatch,body.locked .temp,body.locked .ams-tile{pointer-events:none}body.locked .chip{opacity:.65}body.locked .ams-tile{opacity:.85}.st{background:#e8f0fe;color:#1967d2;font-variant-numeric:tabular-nums lining-nums}.iu{background:#e6f4ea;color:#137333;font-variant-numeric:tabular-nums lining-nums}
+.st:hover,.iu:hover{outline:1px solid #0b57d0}
+#ctx{position:fixed;display:none;background:var(--card);color:var(--txt);border:1px solid var(--brd);border-radius:10px;box-shadow:0 4px 12px #0003;padding:4px;z-index:9}
+#ctx div{padding:6px 10px;border-radius:6px;cursor:pointer}#ctx div:hover{background:var(--hov)}
+.p-card{background:var(--stat);border:1px solid var(--brd);border-radius:12px;padding:10px;margin-bottom:8px}
+.ov-wrap{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(315px,1fr));gap:10px}
+.ov-grid.single-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.ov-grid .p-card{margin-bottom:0}
+.slot-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--brd);padding:6px 10px;border-radius:8px;font-size:12px;gap:6px}
+.slot-dot{width:14px;height:14px;border-radius:4px;border:1px solid #8885;flex-shrink:0;display:inline-block}
+.btn-xs{padding:4px 8px;font-size:11px;border-radius:6px;flex-shrink:0}
+.lvl-grp{display:inline-flex;gap:3px;align-items:center;flex-shrink:0}
+.lvl-btn{padding:4px 8px;font-size:11px;border-radius:6px;background:var(--stat);color:var(--txt);border:1px solid var(--brd)}
+.lvl-btn.on{background:#0b57d0;color:#fff;border-color:#0b57d0}
+.ams-visual{display:flex;flex-direction:column;gap:8px;padding:8px 2px 2px}
+.ams-row{display:flex;gap:6px;justify-content:center;align-items:center}
+.ams-tag{font-size:10px;font-weight:700;color:var(--sub);width:14px;text-align:center;flex-shrink:0}
+.ams-unit{display:flex;flex-direction:column;align-items:center;flex:1;min-width:44px;max-width:68px}
+.ams-tile{width:100%;height:78px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 4px;cursor:pointer;position:relative;overflow:hidden;background:var(--card);border:1px solid rgba(128,128,128,.3);box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .12s,box-shadow .12s;user-select:none}
+.ams-tile:hover{transform:translateY(-2px);box-shadow:0 4px 8px rgba(0,0,0,.15)}
+.ams-tile.active-slot{border:2.5px solid #0b57d0;box-shadow:0 0 0 3px rgba(11,87,208,.45),0 4px 10px rgba(11,87,208,.3);transform:translateY(-2px) !important}
+.ams-tile.empty{border:1.5px dashed var(--inp);color:var(--sub);box-shadow:none}
+.ams-tile.empty.off{opacity:.4;cursor:not-allowed;pointer-events:none}
+.ams-fill{position:absolute;left:0;right:0;bottom:0;z-index:0;transition:height .2s ease}
+.ams-num,.ams-mat,.ams-bot{position:relative;z-index:1}
+.ams-num{font-size:9px;font-weight:700;opacity:.8;align-self:flex-start;line-height:1}
+.ams-mat{font-size:11px;font-weight:700;letter-spacing:.2px;text-align:center;line-height:1.1}
+.ams-mat.pill{background:var(--card);color:var(--txt);padding:2px 5px;border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.ams-bot{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:700;line-height:1}
+.ams-stem{width:2px;height:7px;background:var(--inp);margin-top:1px;border-radius:1px}
+.ams-lbl{font-size:10px;color:var(--sub);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;text-align:center}
+.p-st{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;display:inline-block;cursor:pointer;user-select:none}
+.p-st.on{background:#dcfce7;color:#15803d}
+.p-st.off{background:#fee2e2;color:#b91c1c}
+.p-st.chk{background:var(--card);color:var(--sub);border:1px solid var(--brd)}
+.job-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:5px;display:inline-block;background:#dbeafe;color:#1e40af}
+.temp-wrap{display:flex;align-items:flex-start;gap:8px;margin-top:6px;flex-wrap:wrap}
+.temp-row{display:flex;align-items:flex-start;gap:7px;flex-wrap:nowrap}
+.t-widget{display:flex;flex-direction:column;align-items:center;min-width:38px;user-select:none}
+.t-icon{position:relative;width:38px;height:34px;display:flex;align-items:center;justify-content:center}
+.t-icon svg{position:absolute;inset:0;width:100%;height:100%}
+.t-cur{position:relative;z-index:1;font-size:10px;font-weight:800;line-height:1}
+.t-widget.nz .t-cur{margin-top:-2px}
+.t-widget.bd .t-cur{margin-top:-3px}
+.t-tar{font-size:9.5px;font-weight:600;color:var(--sub);margin-top:2px;line-height:1}
+.t-idx{position:absolute;top:-2px;right:-3px;z-index:2;font-size:8px;font-weight:800;background:var(--card);color:var(--sub);border:1px solid var(--brd);border-radius:4px;padding:0 2px;line-height:1.1}
+.lst-item{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:var(--stat);border:1px solid var(--brd);border-radius:8px;margin-bottom:4px;font-size:12px}
+</style></head><body onclick="ctx.style.display='none'">
+<div class="sticky">
+  <div class="card row">
+    <div>
+      <div style="font-size:16px;font-weight:700">Spools.txt</div>
+      <div id="subTxt" style="font-size:12px;color:var(--sub);margin-top:2px">Your tiny local filament vault</div>
+      <div id="lastSv" style="font-size:11px;color:var(--sub);margin-top:3px"></div>
+    </div>
+    <div class="row">
+      <button id="bUndo" class="tonal" style="display:none" onclick="undoDel()">Undo</button>
+      <button id="bLock" class="tonal" title="Unlock/Lock editing buttons" onclick="togLock()">🔒</button>
+      <button id="bOpt" class="tonal" onclick="optDlg.showModal()">Options</button>
+    </div>
+  </div>
+  <div class="card stats"><div id="bSp" class="stat click" onclick="togF('sp')"><b id="cSp">0</b><span id="lSp">Spools</span></div><div id="bEm" class="stat click" onclick="togF('emp')"><b id="cEm" style="color:#c2410c">0</b><span id="lEm">Empty Colors</span></div><div id="bSm" class="stat click" onclick="togF('smp')"><b id="cSm" style="color:#7e22ce">0</b><span id="lSm">Filament Samples</span></div><div class="stat"><b id="cKg">0.00 kg</b><span id="lKg">Total Weight</span></div></div>
+</div>
+<dialog id="optDlg" onclick="if(event.target===this)this.close()"><b id="optTitle">Options</b><br><br>
+<label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;padding:4px 0"><span id="optDark">Dark Mode</span><input type="checkbox" id="darkChk" style="width:auto;margin:0" onchange="setDark(this.checked);saveLoc()"></label>
+<div style="display:flex;align-items:center;justify-content:space-between;font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">
+  <span id="optLang">Language</span>
+  <select id="langSel" style="width:auto;margin:0" onchange="setLang(this.value);saveLoc()">
+    <option value="en">English</option>
+    <option value="de">Deutsch</option>
+    <option value="es">Español</option>
+  </select>
+</div>
+<div id="optMw" style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Max Width</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;padding-top:10px">
+  <button id="wS" class="tonal wbtn" onclick="setW('s');saveLoc()">Small</button>
+  <button id="wM" class="tonal wbtn" onclick="setW('m');saveLoc()">Medium</button>
+  <button id="wL" class="tonal wbtn" onclick="setW('l');saveLoc()">Large</button>
+</div>
+<div id="optOrd" style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Inventory Order</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;padding-top:10px">
+  <button class="tonal" onclick="sortBy('az')">A–Z</button>
+</div>
+<div id="optLists" style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Custom Lists</div>
+<div style="margin-bottom:8px;padding-top:6px">
+  <button id="bMngLists" class="tonal" style="width:100%" onclick="optDlg.close();openListsDlg()">Edit Brands, Materials &amp; Tags</button>
+</div>
+<div id="optMqtt" style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Diagnostics</div>
+<div style="margin-bottom:8px;padding-top:6px">
+  <button id="bMqttLog" class="tonal" style="width:100%" onclick="optDlg.close();openMqttLog()">📡 MQTT Communication Log</button>
+</div>
+<div id="optIe" style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Import/Export</div>
+<div style="margin:10px 0;padding-top:10px">
+  <input type="file" id="fIn" accept=".txt" hidden onchange="loadTxt(event)">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+    <button id="bImp" class="tonal" onclick="fIn.click()">Import .txt</button>
+    <button id="bExp" class="tonal" onclick="saveTxt()">Export .txt</button>
+  </div>
+  <div id="optLoc" style="font-weight:600;margin:8px 0 6px;border-top:1px solid var(--brd);padding-top:10px">Manage Storage</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:10px">
+    <button id="bSvLoc" class="tonal" onclick="saveLoc()">Save</button>
+    <button id="bClrLoc" class="danger" onclick="clrLoc()">Clear Cache</button>
+  </div>
+  <div id="optSv" style="font-size:11px;color:var(--sub);margin-bottom:8px;padding-top:10px">Auto-save: Not saved yet</div>
+</div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button id="bOptClose" class="tonal" onclick="optDlg.close()">Close</button></div></dialog>
+<dialog id="mqttDlg" class="wide-dlg" style="width:740px" onclick="if(event.target===this)this.close()">
+<div class="row" style="margin-bottom:8px">
+  <b>📡 MQTT Communication Log</b>
+  <div class="row">
+    <select id="mqttIpFlt" style="width:auto;margin:0;padding:4px 8px;font-size:12px" onchange="refreshMqttLog()">
+      <option value="ALL">All Printers</option>
+    </select>
+    <button class="tonal btn-xs" onclick="refreshMqttLog()">Refresh</button>
+    <button class="danger btn-xs" onclick="clearMqttLog()">Clear</button>
+  </div>
+</div>
+<div id="mqttLogBox" style="background:var(--stat);border:1px solid var(--brd);border-radius:10px;padding:8px;height:55vh;overflow-y:auto;font-family:monospace;font-size:11px;line-height:1.45"></div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="tonal" onclick="mqttDlg.close()">Close</button></div>
+</dialog>
+
+<dialog id="listsDlg" class="wide-dlg" style="width:520px" onclick="if(event.target===this)this.close()">
+<div class="row" style="margin-bottom:10px"><b id="listsTitle">Custom Lists</b><button id="bResetLists" class="danger btn-xs" onclick="resetLists()">Reset Defaults</button></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">
+  <button id="tabB" class="tonal wbtn on" onclick="setListTab('b')">Brands</button>
+  <button id="tabM" class="tonal wbtn" onclick="setListTab('m')">Materials</button>
+  <button id="tabT" class="tonal wbtn" onclick="setListTab('t')">Tags</button>
+</div>
+<div id="lstAddBox"></div>
+<div id="lstBody" style="max-height:50vh;overflow-y:auto;margin-top:8px"></div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button id="bListsClose" class="tonal" onclick="listsDlg.close()">Close</button></div></dialog>
+
+<dialog id="addDlg" onclick="if(event.target===this)this.close()"><b id="dlgT">Add Filament</b><br><br>
+<select id="bSel"></select><select id="mSel"></select><input id="col" placeholder="Color">
+<div id="qaRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><select id="qty"></select><select id="stat"><option id="optSt" value="st">Storage</option><option id="optIu" value="iu">In Use</option></select></div>
+<label style="display:flex;align-items:center;gap:6px;margin:2px 0 8px;cursor:pointer;font-weight:600"><input type="checkbox" id="isSmp" style="width:auto;margin:0" onchange="wRow.style.display=this.checked?'none':'flex'"><span id="lblSmp">Filament Sample</span></label>
+<div id="wRow" class="row" style="margin:4px 0 10px"><input id="wt" type="range" style="flex:1;margin:0" oninput="wV.textContent=(+this.value).toFixed(2)+' kg'"><b id="wV" style="color:#3b82f6">1.00 kg</b></div>
+<div class="row" style="justify-content:flex-end;margin-top:6px"><button id="bAddCan" class="tonal" onclick="addDlg.close()">Cancel</button><button id="dlgB" onclick="saveRoll()">+ Add</button></div></dialog>
+
+<dialog id="colDlg" onclick="if(event.target===this)this.close()"><b id="colTitle">Filament Color</b><br><br>
+<div class="row" style="margin-bottom:8px"><input type="color" id="cPick" style="width:48px;height:36px;padding:2px;margin:0;cursor:pointer" oninput="cTxt.value=this.value"><input id="cTxt" placeholder="#ff5500 or 255, 85, 0" style="flex:1;margin:0" oninput="syncPick(this.value)"></div>
+<div class="row"><button id="bColClr" class="danger" onclick="cTxt.value='';saveCol()">Clear</button><div class="row"><button id="bColCan" class="tonal" onclick="colDlg.close()">Cancel</button><button id="bColApp" onclick="saveCol()">Apply</button></div></div></dialog>
+
+<dialog id="tmpDlg" onclick="if(event.target===this)this.close()"><b id="tmpTitle">Print Temperatures (°C)</b><br><br>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+  <div><label id="lblNoz" style="font-size:11px;color:var(--sub)">Nozzle (°C)</label><input id="tNoz" type="number" placeholder="210" style="margin:2px 0 0"></div>
+  <div><label id="lblBed" style="font-size:11px;color:var(--sub)">Bed (°C)</label><input id="tBed" type="number" placeholder="60" style="margin:2px 0 0"></div>
+</div>
+<div class="row"><button id="bTmpClr" class="danger" onclick="tNoz.value='';tBed.value='';saveTmp()">Clear</button><div class="row"><button id="bTmpCan" class="tonal" onclick="tmpDlg.close()">Cancel</button><button id="bTmpApp" onclick="saveTmp()">Apply</button></div></div></dialog>
+<dialog id="prtDlg" style="width:460px" onclick="if(event.target===this)this.close()"><b id="prtTitle">Manage Printers</b><br><br>
+<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px">
+  <input id="pName" placeholder="Printer" style="margin:0">
+  <select id="pSlots" style="width:auto;margin:0">
+    <option value="4">4 Colors</option>
+    <option value="7">7 Colors</option>
+    <option value="9">9 Colors</option>
+  </select>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+  <input id="pIp" placeholder="IP Address" style="margin:0">
+  <input id="pSn" placeholder="Serial Number" style="margin:0">
+</div>
+<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px">
+  <input id="pCode" placeholder="LAN Access Code (8 chars)" style="margin:0">
+  <button id="bPrtAdd" onclick="addPrinter()">+ Add</button>
+</div>
+<div id="prtList" style="max-height:60vh;overflow-y:auto"></div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button id="bPrtClose" class="tonal" onclick="prtDlg.close()">Close</button></div></dialog>
+
+<dialog id="slotPickDlg" class="wide-dlg" style="width:500px" onclick="if(event.target===this)this.close()">
+<div class="row" style="margin-bottom:8px"><b id="spTitle">Slot #1</b><button id="spUnlBtn" class="danger btn-xs" style="display:none" onclick="unloadPickedSlot()">Unload</button></div>
+<div id="spCurInfo" style="background:var(--stat);padding:8px 10px;border-radius:10px;margin-bottom:8px;font-size:12px"></div>
+<div id="spRollList" style="max-height:65vh;overflow-y:auto;display:grid;gap:6px"></div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button id="bSpClose" class="tonal" onclick="slotPickDlg.close()">Close</button></div></dialog>
+
+<div id="prtOvCard" class="card">
+  <div class="row">
+    <b id="ovTitle">Printfarm</b>
+    <div class="row">
+      <button id="bOvPrt" class="tonal" onclick="openPrinters()">Manage Printers</button>
+      <button id="bOvTog" class="tonal" onclick="togOv()">Hide</button>
+    </div>
+  </div>
+  <div id="prtOvGrid" class="ov-wrap"></div>
+</div>
+
+<div class="card"><div class="row"><b id="invTitle">Inventory</b><div class="row"><button id="bAddFil" onclick="openAdd()" class="tonal">Add Filament</button><input id="srch" placeholder="🔍 Search..." oninput="render()" style="width:150px;margin:0;border-radius:99px"></div></div>
+<table><thead><tr><th id="thB" onclick="sortBy('b')">Brand</th><th id="thM" onclick="sortBy('m')">Material</th><th id="thC" onclick="sortBy('c')">Color</th><th id="thQ" onclick="sortBy('q')">Total Quantity</th><th id="thIu" onclick="sortBy('iu')">Allocation</th><th id="thW" onclick="sortBy('w')">Spool Size (kg)</th><th id="thT" onclick="sortBy('t')">Total (kg)</th></tr></thead><tbody id="list"></tbody></table></div>
+<div id="ctx"><div id="cEdit" onclick="ctxAct('edit')">✏️ Edit Row</div><div id="cRet" onclick="ctxAct('ret')">↩️ Return 1 to Storage</div><div id="cEmp" onclick="ctxAct('emp')" style="color:#ef4444">🗑️ Empty 1</div><span id="cTags"></span><div id="cCust" onclick="addCustomTag()">➕ Custom Tag...</div><div id="cDel" onclick="ctxAct('del')" style="color:#ef4444">❌ Delete</div></div>
+
+<script src="lang.js"></script>
+<script>
+const DEF_BRANDS = new Array("Bambu Lab","Prusament","Filament Unger","Redline Filament","eSUN","IEMAI","Amazon Basics","Polymaker","Overture","Sunlu","Goedis","Kaisertech","Amolen");
+const DEF_MATS = new Array("PLA","PLA+","PLA Basic","PLA Matte","PLA Pure","PETG","ABS","ABS+","ASA","ASA CF","TPU","PA","PC");
+const DEF_TAGS = new Array(
+  {id:'special', name:'SPECIAL', bg:'#fef3c7', fg:'#b45309'},
+  {id:'eol', name:'EOL', bg:'#fee2e2', fg:'#b91c1c'},
+  {id:'outdated', name:'OUTDATED', bg:'#fee2e2', fg:'#b91c1c'},
+  {id:'silk', name:'SILK', bg:'#90e0ef', fg:'#0077b6'},
+  {id:'mysticsilk', name:'MYSTIC SILK', bg:'#90e0ef', fg:'#0077b6'},
+  {id:'glitter', name:'GLITTER', bg:'#cce5ff', fg:'#0059b3'},
+  {id:'transparent', name:'TRANSPARENT', bg:'#d3d3d3', fg:'#555555'}
+);
+const MAX_Q = 10, DEF_Q = 1, SLIDER = {min:.05, max:5, step:.05, def:1};
+const WIDTHS = {s:'1200px', m:'1450px', l:'1700px'};
+
+let BRANDS = [...DEF_BRANDS];
+let MATS = [...DEF_MATS];
+let TAGS = DEF_TAGS.map(x=>({...x}));
+
+const DEF_EN = {
+  sub:"Your tiny local filament vault",undo:"Undo",lockTip:"Unlock/Lock editing buttons",options:"Options",
+  spools:"Spools",emptyColors:"Empty Colors",samples:"Filament Samples",totalWeight:"Total Weight",
+  darkMode:"Dark Mode",language:"Language",maxWidth:"Max Width",small:"Small",medium:"Medium",large:"Large",
+  invOrder:"Inventory Order",customLists:"Custom Lists",mngListsBtn:"Edit Brands, Materials & Tags",
+  listsTitle:"Custom Lists",brandsTab:"Brands",matsTab:"Materials",tagsTab:"Tags",
+  addBrandPh:"New brand name...",addMatPh:"New material (e.g. PETG-CF)...",addTagPh:"Tag name (e.g. MATTE)",
+  bgColLbl:"Background",txtColLbl:"Text",resetDefBtn:"Reset Defaults",
+  confResetLists:"Reset Brands, Materials, and Tags back to default?",
+  impExp:"Import/Export",impTxt:"Import .txt",expTxt:"Export .txt",
+  manageLoc:"Manage Storage",save:"Save",clearCache:"Clear Cache",autoSaveNot:"Auto-save: Not saved yet",
+  browserSaved:"Saved: ",browserNot:"Storage: Not saved yet",close:"Close",
+  addFil:"Add Filament",editFil:"Edit Filament",colorPh:"Color",pcs:"pcs",storage:"Storage",inUse:"In Use",
+  sampleLbl:"Filament Sample",cancel:"Cancel",addBtn:"+ Add",saveBtn:"Save",filColor:"Filament Color",
+  colPh:"#ff5500 or 255, 85, 0",clear:"Clear",apply:"Apply",printTemp:"Print Temperatures (°C)",
+  nozzle:"Nozzle (°C)",bed:"Bed (°C)",mngPrt:"Manage Printers",prtNamePh:"Printer name (e.g. Bambu P1S)",
+  colorsOpt:"Colors",ipPh:"IP Address (optional, e.g. 192.168.1.50)",
+  slot:"Slot",unload:"Unload",printfarm:"Printfarm",
+  hide:"Hide",show:"Show",inventory:"Inventory",searchPh:"🔍 Search...",thBrand:"Brand",thMat:"Material",
+  thCol:"Color",thQty:"Total Quantity",thAlloc:"Allocation",thSize:"Spool Size (kg)",thTot:"Total (kg)",
+  ctxEdit:"✏️ Edit Row",ctxRet:"↩️ Return 1 to Storage",ctxEmp:"🗑️ Empty 1",ctxCustom:"➕ Custom Tag...",
+  ctxDel:"❌ Delete",toggleTag:"Toggle",empty:"Empty",loaded:"loaded",online:"Online",offline:"Offline",
+  checking:"Checking...",noPrtOv:'No printers added yet. Click <b>Manage Printers</b> to add one.',
+  noPrtList:"No printers added yet. Add a 4, 7, or 9 color printer above.",
+  replace:"Select",load:"Select",remLvl:"Remaining Level:",lvl100:"100% Full",
+  lvl50:"50% Half",lvl25:"25% Nearly Empty",slotEmptyMsg:"Slot is empty. Select a filament from your inventory below (read-only):",
+  noOtherIu:"No filaments in your inventory yet.",deleteBtn:"Delete",sampleTag:"SAMPLE",
+  alertPrtName:"Enter printer model name",alertColor:"Enter color",alertInvFile:"Invalid file",
+  confRemAms:"Remove the last 4-slot AMS unit?",
+  confDelPrt:'Delete printer "{name}"?',
+  confDelRoll:"Delete {b} {m} {c}?",confClrCache:"Clear all saved data?",
+  promptTag:"Enter custom tag name:",tipMngPrt:"Manage Printers & AMS Slots",
+  tipTemp:"Click to set Nozzle / Bed temp",tipCol:"Click to set RGB/Hex color",
+  tipRem1:"Remove 1 spool",tipAdd1:"Add 1 spool to Storage",
+  tipSt:"In Storage (Click to move 1 to In Use)",tipIu:"In Use (Click to return 1 to Storage)",
+  tipEmptySlot:"Empty Slot {lbl} (Click to select filament)",
+  tipEmptySlotDis:"Add a filament to your inventory first",
+  tipTile:"{lbl}: {b} {m} — {c} ({lvl}% full · Click to adjust level or unload)",
+  tipPingNow:"IP: {ip} (Click to refresh)",tipPingUnreach:"IP: {ip} offline (Click to refresh)",
+  tipPinging:"Connecting to {ip}...",tipRemAms:"Remove last AMS unit"
+};
+const ALL_LANGS = (typeof LANGS !== 'undefined') ? Object.assign({en: DEF_EN}, LANGS) : {en: DEF_EN};
+const QTYS=Array.from({length:MAX_Q+1},(_,i)=>i),STORE='filament_inv_v1';
+let rolls=new Array(),printers=new Array(),prtStatus={},undoStack=new Array(),sCol='',sAsc=1,cId=0,eId=0,pickPid=0,pickIdx=0,flt='all',dark=0,mw='m',locked=1,ovOpen=1,lang='en',lastSavedTs='',listTab='b';
+
+const t=(k,v={})=>{
+  let s=(ALL_LANGS[lang]&&ALL_LANGS[lang][k])||DEF_EN[k]||k;
+  Object.keys(v).forEach(x=>{s=s.replace(new RegExp('\\{'+x+'\\}','g'),v[x])});
+  return s;
+};
+const fillQtyOpts=()=>{
+  const cur=qty.value||DEF_Q;
+  qty.innerHTML=QTYS.map(x=>'<option value="'+x+'" '+(+x===+cur?'selected':'')+'>'+x+' '+t('pcs')+'</option>').join('');
+};
+
+const refreshDropdowns=()=>{
+  const curB=bSel.value;
+  const curM=mSel.value;
+  bSel.innerHTML=BRANDS.map(x=>'<option value="'+x.replace(/"/g,'&quot;')+'">'+x+'</option>').join('');
+  mSel.innerHTML=MATS.map(x=>'<option value="'+x.replace(/"/g,'&quot;')+'">'+x+'</option>').join('');
+  if(curB&&BRANDS.includes(curB))bSel.value=curB;
+  if(curM&&MATS.includes(curM))mSel.value=curM;
+};
+
+const openListsDlg=()=>{setListTab('b');listsDlg.showModal()};
+
+const setListTab=tab=>{
+  listTab=tab;
+  new Array('b','m','t').forEach(k=>document.getElementById('tab'+k.toUpperCase()).classList.toggle('on',k===tab));
+  if(tab==='b'){
+    lstAddBox.innerHTML='<div style="display:grid;grid-template-columns:1fr auto;gap:6px"><input id="newLstInp" placeholder="'+t('addBrandPh')+'" style="margin:0" onkeydown="if(event.key===\'Enter\')addListItem()"><button onclick="addListItem()">'+t('addBtn')+'</button></div>';
+  }else if(tab==='m'){
+    lstAddBox.innerHTML='<div style="display:grid;grid-template-columns:1fr auto;gap:6px"><input id="newLstInp" placeholder="'+t('addMatPh')+'" style="margin:0" onkeydown="if(event.key===\'Enter\')addListItem()"><button onclick="addListItem()">'+t('addBtn')+'</button></div>';
+  }else{
+    lstAddBox.innerHTML='<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center"><input id="newLstInp" placeholder="'+t('addTagPh')+'" style="margin:0" onkeydown="if(event.key===\'Enter\')addListItem()"><input type="color" id="newTagBg" value="#dbeafe" title="'+t('bgColLbl')+'" style="width:36px;height:32px;padding:1px;margin:0;cursor:pointer"><input type="color" id="newTagFg" value="#1e40af" title="'+t('txtColLbl')+'" style="width:36px;height:32px;padding:1px;margin:0;cursor:pointer"><button onclick="addListItem()">'+t('addBtn')+'</button></div>';
+  }
+  renderListsDlg();
+};
+
+const renderListsDlg=()=>{
+  if(listTab==='b'){
+    lstBody.innerHTML=BRANDS.map((x,i)=>'<div class="lst-item"><span>'+x+'</span><button class="danger btn-xs" onclick="delListItem(\'b\','+i+')">✕</button></div>').join('');
+  }else if(listTab==='m'){
+    lstBody.innerHTML=MATS.map((x,i)=>'<div class="lst-item"><span>'+x+'</span><button class="danger btn-xs" onclick="delListItem(\'m\','+i+')">✕</button></div>').join('');
+  }else{
+    lstBody.innerHTML=TAGS.map((tg,i)=>'<div class="lst-item"><span class="tag" style="margin:0;background:'+tg.bg+';color:'+tg.fg+'">'+tg.name+'</span><button class="danger btn-xs" onclick="delListItem(\'t\','+i+')">✕</button></div>').join('');
+  }
+};
+
+const addListItem=()=>{
+  const inp=document.getElementById('newLstInp');
+  const val=(inp.value||'').trim();
+  if(!val)return;
+  if(listTab==='b'){
+    if(!BRANDS.includes(val))BRANDS.push(val);
+  }else if(listTab==='m'){
+    if(!MATS.includes(val))MATS.push(val);
+  }else{
+    const id=val.toLowerCase().replace(/\s+/g,'');
+    const bg=document.getElementById('newTagBg').value;
+    const fg=document.getElementById('newTagFg').value;
+    const ex=TAGS.find(x=>x.id===id);
+    if(ex){ex.name=val.toUpperCase();ex.bg=bg;ex.fg=fg;}
+    else TAGS.push({id,name:val.toUpperCase(),bg,fg});
+  }
+  inp.value='';
+  refreshDropdowns();saveLoc();render();renderListsDlg();
+};
+
+const delListItem=(type,idx)=>{
+  if(type==='b')BRANDS.splice(idx,1);
+  else if(type==='m')MATS.splice(idx,1);
+  else TAGS.splice(idx,1);
+  refreshDropdowns();saveLoc();render();renderListsDlg();
+};
+
+const resetLists=()=>{
+  if(!confirm(t('confResetLists')))return;
+  BRANDS=[...DEF_BRANDS];
+  MATS=[...DEF_MATS];
+  TAGS=DEF_TAGS.map(x=>({...x}));
+  refreshDropdowns();saveLoc();render();renderListsDlg();
+};
+
+const applyLang=()=>{
+  document.documentElement.lang=lang;
+  subTxt.textContent=t('sub');bUndo.textContent=t('undo');bLock.title=t('lockTip');bOpt.textContent=t('options');
+  lSp.textContent=t('spools');lEm.textContent=t('emptyColors');lSm.textContent=t('samples');lKg.textContent=t('totalWeight');
+  optTitle.textContent=t('options');optDark.textContent=t('darkMode');optLang.textContent=t('language');optMw.textContent=t('maxWidth');
+  wS.textContent=t('small');wM.textContent=t('medium');wL.textContent=t('large');optOrd.textContent=t('invOrder');
+  optLists.textContent=t('customLists');bMngLists.textContent=t('mngListsBtn');listsTitle.textContent=t('listsTitle');
+  tabB.textContent=t('brandsTab');tabM.textContent=t('matsTab');tabT.textContent=t('tagsTab');
+  bResetLists.textContent=t('resetDefBtn');bListsClose.textContent=t('close');optIe.textContent=t('impExp');
+  bImp.textContent=t('impTxt');bExp.textContent=t('expTxt');optLoc.textContent=t('manageLoc');
+  bSvLoc.textContent=t('save');bClrLoc.textContent=t('clearCache');bOptClose.textContent=t('close');
+  col.placeholder=t('colorPh');optSt.textContent=t('storage');optIu.textContent=t('inUse');
+  lblSmp.textContent=t('sampleLbl');bAddCan.textContent=t('cancel');colTitle.textContent=t('filColor');
+  cTxt.placeholder=t('colPh');bColClr.textContent=t('clear');bColCan.textContent=t('cancel');bColApp.textContent=t('apply');
+  tmpTitle.textContent=t('printTemp');lblNoz.textContent=t('nozzle');lblBed.textContent=t('bed');
+  bTmpClr.textContent=t('clear');bTmpCan.textContent=t('cancel');bTmpApp.textContent=t('apply');
+  prtTitle.textContent=t('mngPrt');pName.placeholder=t('prtNamePh');
+  [...pSlots.options].forEach(o=>{o.textContent=o.value+' '+t('colorsOpt')});
+  pIp.placeholder=t('ipPh');bPrtAdd.textContent=t('addBtn');bPrtClose.textContent=t('close');
+  spUnlBtn.textContent=t('unload');bSpClose.textContent=t('close');
+  ovTitle.textContent=t('printfarm');bOvPrt.textContent=t('mngPrt');bOvTog.textContent=ovOpen?t('hide'):t('show');
+  invTitle.textContent=t('inventory');bAddFil.textContent=t('addFil');srch.placeholder=t('searchPh');
+  thB.textContent=t('thBrand');thM.textContent=t('thMat');thC.textContent=t('thCol');
+  thQ.textContent=t('thQty');thIu.textContent=t('thAlloc');thW.textContent=t('thSize');thT.textContent=t('thTot');
+  cEdit.textContent=t('ctxEdit');cRet.textContent=t('ctxRet');cEmp.textContent=t('ctxEmp');
+  cCust.textContent=t('ctxCustom');cDel.textContent=t('ctxDel');
+  fillQtyOpts();setSavedTxt(lastSavedTs);
+};
+
+const setLang=l=>{
+  lang=ALL_LANGS[l]?l:'en';
+  if(typeof langSel!=='undefined')langSel.value=lang;
+  applyLang();render();
+  if(prtDlg.open)renderPrinters();
+  if(listsDlg.open)setListTab(listTab);
+};
+const togLock=()=>{locked=locked?0:1;document.body.classList.toggle('locked',!!locked);bLock.textContent=locked?'🔒':'🔓';bLock.classList.toggle('tonal',!!locked);renderOverview()};
+const togOv=()=>{ovOpen=ovOpen?0:1;prtOvGrid.style.display=ovOpen?'flex':'none';bOvTog.textContent=ovOpen?t('hide'):t('show');saveLoc()};
+refreshDropdowns();fillQtyOpts();
+Object.assign(wt,{min:SLIDER.min,max:SLIDER.max,step:SLIDER.step,value:SLIDER.def});wV.textContent=SLIDER.def.toFixed(2)+' kg';
+
+let bambuData={};
+
+const hasDesktopApi=()=>!!(window.pywebview&&window.pywebview.api);
+
+const pushPrintersToBridge=()=>{
+  if(hasDesktopApi())window.pywebview.api.sync_printers(printers);
+};
+
+const isLivePrinter=p=>{
+  const ip=(p.ip||'').trim();
+  const sn=(p.sn||'').trim();
+  const code=(p.code||'').trim();
+  return !!(ip&&sn&&code);
+};
+
+const cleanPrintersForSave=()=>printers.map(p=>isLivePrinter(p)?{...p,slots:Array((p.slots||new Array()).length).fill(null)}:p);
+
+const setDark=v=>{dark=v?1:0;darkChk.checked=!!dark;document.body.classList.toggle('dark',!!dark)};
+const setW=k=>{mw=WIDTHS[k]?k:'m';document.documentElement.style.setProperty('--mw',WIDTHS[mw]);new Array('s','m','l').forEach(x=>document.getElementById('w'+x.toUpperCase()).classList.toggle('on',x===mw))};
+const setSavedTxt=ts=>{lastSavedTs=ts||'';const txt=ts?(t('browserSaved')+ts):t('browserNot');lastSv.textContent=txt;optSv.textContent=txt};
+
+const saveLoc=()=>{
+  const saved=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});
+  const payload=JSON.stringify({dark,mw,sCol,sAsc,ovOpen,lang,saved,brands:BRANDS,mats:MATS,tags:TAGS,rolls,printers:cleanPrintersForSave()});
+  try{localStorage.setItem(STORE,payload);setSavedTxt(saved)}catch{}
+  if(hasDesktopApi())window.pywebview.api.save_vault(payload);
+  else pushPrintersToBridge();
+};
+
+const pushUndo=()=>{undoStack.push(JSON.stringify({rolls,printers:cleanPrintersForSave()}));bUndo.style.display='inline-block'};
+const undoDel=()=>{if(!undoStack.length)return;const prev=JSON.parse(undoStack.pop());rolls=prev.rolls;printers=prev.printers||new Array();bUndo.style.display=undoStack.length?'inline-block':'none';saveLoc();render();fetchBambuStatus()};
+const sortBy=c=>{sAsc=sCol===c?-sAsc:1;sCol=c;saveLoc();render()},togF=k=>{flt=flt===k?'all':k;render()},isEol=r=>(r.tags||new Array()).some(x=>x.toLowerCase()==='eol');
+const hasAvailRolls=()=>rolls.some(r=>!isEol(r));
+const isFourSlotType=p=>(p.base===4||(!p.base&&(p.slots||new Array()).length%4===0));
+const sortPrintersList=()=>{printers.sort((a,b)=>(isFourSlotType(a)?0:1)-(isFourSlotType(b)?0:1)||((a.slots||new Array()).length)-((b.slots||new Array()).length))};
+const slotLabel=(p,idx)=>{const letters=new Array('A','B','C','D');return isFourSlotType(p)&&p.slots.length>4?(letters[Math.floor(idx/4)]+((idx%4)+1)):('#'+(idx+1));};
+const fmtMins=m=>{const mins=Math.max(0,parseInt(m)||0);const h=Math.floor(mins/60),mm=mins%60;return h>0?(h+'h '+mm+'m'):(mm+'m');};
+
+function getContrast(hex){
+  if(!hex||!hex.startsWith('#')||hex.length<7)return'#1f1f1f';
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return((r*299+g*587+b*114)/1000)>=140?'#1f1f1f':'#ffffff';
+}
+let mqttLogTimer=null;
+
+function ensureMqttDlg(){
+  let dlg=document.getElementById('mqttDlg');
+  if(!dlg){
+    dlg=document.createElement('dialog');
+    dlg.id='mqttDlg';
+    dlg.className='wide-dlg';
+    dlg.style.width='740px';
+    dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+    dlg.innerHTML='<div class="row" style="margin-bottom:8px"><b>📡 MQTT Communication Log</b><div class="row"><select id="mqttIpFlt" style="width:auto;margin:0;padding:4px 8px;font-size:12px" onchange="refreshMqttLog()"><option value="ALL">All Printers</option></select><button class="tonal btn-xs" onclick="refreshMqttLog()">Refresh</button><button class="danger btn-xs" onclick="clearMqttLog()">Clear</button></div></div><div id="mqttLogBox" style="background:var(--stat);border:1px solid var(--brd);border-radius:10px;padding:8px;height:55vh;overflow-y:auto;font-family:monospace;font-size:11px;line-height:1.45"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="tonal" onclick="document.getElementById(\'mqttDlg\').close()">Close</button></div>';
+    document.body.appendChild(dlg);
+  }
+  return dlg;
+}
+
+function openMqttLog(){
+  const dlg=ensureMqttDlg();
+  const fltSel=document.getElementById('mqttIpFlt');
+  const cur=fltSel.value||'ALL';
+  const ips=[...new Set(printers.map(p=>(p.ip||'').trim()).filter(Boolean))];
+  fltSel.innerHTML='<option value="ALL">All Printers</option>'+ips.map(ip=>'<option value="'+ip+'">'+ip+'</option>').join('');
+  if(ips.includes(cur))fltSel.value=cur;
+  dlg.showModal();
+  refreshMqttLog();
+  if(!mqttLogTimer){
+    mqttLogTimer=setInterval(()=>{if(dlg.open)refreshMqttLog();},2000);
+  }
+}
+
+async function refreshMqttLog(){
+  const box=document.getElementById('mqttLogBox');
+  const fltSel=document.getElementById('mqttIpFlt');
+  if(!box)return;
+  if(!hasDesktopApi()){
+    box.innerHTML='<div style="color:var(--sub);padding:12px;text-align:center">MQTT logs are only available in the Python desktop app.</div>';
+    return;
+  }
+  try{
+    const logs=await window.pywebview.api.get_mqtt_logs();
+    const fltIp=(fltSel&&fltSel.value)||'ALL';
+    const list=fltIp==='ALL'?logs:logs.filter(x=>x.ip===fltIp);
+    if(!list.length){
+      box.innerHTML='<div style="color:var(--sub);padding:12px;text-align:center">No MQTT traffic logged yet.</div>';
+      return;
+    }
+    const atBottom=box.scrollTop+box.clientHeight>=box.scrollHeight-25;
+    const cols={CONN:'#15803d',TX:'#0b57d0',RX:'#6b21a8',DISC:'#b45309',ERR:'#b91c1c',SYS:'#64748b'};
+    box.innerHTML=list.map(x=>{
+      const c=cols[x.kind]||'#64748b';
+      const safeTxt=String(x.text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return '<div style="border-bottom:1px solid var(--brd);padding:3px 0;word-break:break-all">'
+        +'<span style="color:var(--sub)">['+x.ts+']</span> '
+        +'<b>'+x.ip+'</b> '
+        +'<span style="background:'+c+';color:#fff;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700">'+x.kind+'</span> '
+        +'<span>'+safeTxt+'</span>'
+        +'</div>';
+    }).join('');
+    if(atBottom)box.scrollTop=box.scrollHeight;
+  }catch(e){
+    box.innerHTML='<div style="color:#b91c1c;padding:12px">Log read error: '+e+'</div>';
+  }
+}
+
+async function clearMqttLog(){
+  if(hasDesktopApi())await window.pywebview.api.clear_mqtt_logs();
+  refreshMqttLog();
+}
+
+async function fetchBambuStatus(){
+  try{
+    if(hasDesktopApi()){
+      bambuData=await window.pywebview.api.get_bambu_status();
+    }else{
+      const res=await fetch('ams_status.json?t='+Date.now(),{cache:'no-store'});
+      if(!res.ok)return;
+      bambuData=await res.json();
+    }
+    let changed=false;
+    printers.forEach(p=>{
+      const ip=(p.ip||'').trim();
+      const info=bambuData[ip];
+      if(!info){
+        if(ip&&!prtStatus[p.id])prtStatus[p.id]='checking';
+        return;
+      }
+      prtStatus[p.id]=info.online?'online':'offline';
+      if(info.online&&Array.isArray(info.slots)&&info.slots.length){
+        while(isFourSlotType(p)&&p.slots.length<info.slots.length&&p.slots.length<16){
+          p.slots.push(null,null,null,null);
+          changed=true;
+        }
+      }
+    });
+    if(changed){saveLoc();render();}
+    else{renderOverview();if(prtDlg.open)renderPrinters();}
+  }catch{}
+}
+function resolveSlotRoll(slotObj){
+  if(!slotObj||typeof slotObj!=='object'||!slotObj.rid)return null;
+  const r=rolls.find(x=>x.id===slotObj.rid);
+  return r?{r,lvl:slotObj.lvl||100}:null;
+}
+
+function makeAmsTile(p,slotObj,idx,anyAvail){
+  const numTxt=isFourSlotType(p)?('#'+((idx%4)+1)):('#'+(idx+1));
+  const lblTxt=slotLabel(p,idx);
+  const ip=(p.ip||'').trim();
+  const isMqtt=isLivePrinter(p);
+  const liveInfo=bambuData[ip];
+  const isOnline=!!(liveInfo&&liveInfo.online);
+  const liveSlots=(isOnline&&Array.isArray(liveInfo.slots))?liveInfo.slots:new Array();
+  const live=liveSlots[idx];
+  const isActive=isOnline&&liveInfo.active_slot===idx;
+  const actCls=isActive?' active-slot':'';
+  const actDot=isActive?' ●':'';
+
+  if(isMqtt){
+    if(isOnline&&live&&live.mat){
+      const bg=(live.color||'#CBD5E1').toUpperCase();
+      const fg=getContrast(bg);
+      const hasRem=typeof live.remain==='number'&&live.remain>=0;
+      const lvl=hasRem?live.remain:100;
+      const topFg=lvl===100?fg:'var(--txt)';
+      const shortMat=(live.mat||'PLA').split(' ')[0];
+      const stemCol=bg!=='#FFFFFF'?bg:'var(--inp)';
+      const remTxt=hasRem?(lvl+'%'):'AMS';
+      const tipTxt=lblTxt+(isActive?' [ACTIVE]':'')+': '+(live.sub||live.mat)+' · '+bg+(hasRem?(' · '+lvl+'%'):'')+' · Synced via MQTT';
+      const matStyle=lvl===100?('color:'+fg):'';
+      return '<div class="ams-unit"><div class="ams-tile'+actCls+'" style="cursor:default;transform:none" title="'+tipTxt+'"><div class="ams-fill" style="height:'+lvl+'%;background:'+bg+'"></div><span class="ams-num" style="color:'+topFg+'">'+numTxt+actDot+'</span><span class="ams-mat '+(lvl<100?'pill':'')+'" style="'+matStyle+'">'+shortMat+'</span><span class="ams-bot" style="color:'+fg+'"><span>'+remTxt+'</span></span></div><div class="ams-stem" style="background:'+stemCol+'"></div><div class="ams-lbl" style="font-family:monospace" title="'+bg+'">'+bg+'</div></div>';
+    }
+    const offMsg=isOnline?('Empty Slot '+lblTxt+' (Synced via MQTT)'):('Offline — Slot '+lblTxt+' empty');
+    return '<div class="ams-unit"><div class="ams-tile empty'+actCls+'" style="cursor:default;transform:none;opacity:.5" title="'+offMsg+'"><span class="ams-num">'+numTxt+actDot+'</span><span class="ams-mat" style="font-size:13px;font-weight:400">—</span><span class="ams-bot">&nbsp;</span></div><div class="ams-stem"></div><div class="ams-lbl">'+t('empty')+'</div></div>';
+  }
+
+  const resolved=resolveSlotRoll(slotObj);
+  if(!resolved){
+    const emptyTip=anyAvail?t('tipEmptySlot',{lbl:lblTxt}):t('tipEmptySlotDis');
+    const emptyCls='ams-tile empty '+(!anyAvail?'off':'');
+    return '<div class="ams-unit"><div class="'+emptyCls+'" title="'+emptyTip+'" onclick="openSlotPick('+p.id+','+idx+')"><span class="ams-num">'+numTxt+'</span><span class="ams-mat" style="font-size:16px;font-weight:400">+</span><span class="ams-bot">&nbsp;</span></div><div class="ams-stem"></div><div class="ams-lbl">'+t('empty')+'</div></div>';
+  }
+
+  const r=resolved.r;
+  const lvl=resolved.lvl;
+  const bg=(r.rgb||'#CBD5E1').toUpperCase();
+  const fg=getContrast(bg);
+  const topFg=lvl===100?fg:'var(--txt)';
+  const shortMat=(r.m||'PLA').split(' ')[0];
+  const hexLbl=r.rgb?bg:'—';
+  const stemCol=r.rgb&&bg!=='#FFFFFF'?bg:'var(--inp)';
+  const matStyle=lvl===100?('color:'+fg):'';
+  return '<div class="ams-unit"><div class="ams-tile" title="'+t('tipTile',{lbl:lblTxt,b:r.b,m:r.m,c:r.c,lvl})+'" onclick="openSlotPick('+p.id+','+idx+')"><div class="ams-fill" style="height:'+lvl+'%;background:'+bg+'"></div><span class="ams-num" style="color:'+topFg+'">'+numTxt+'</span><span class="ams-mat '+(lvl<100?'pill':'')+'" style="'+matStyle+'">'+shortMat+'</span><span class="ams-bot" style="color:'+fg+'"><span>'+lvl+'%</span><span>✎</span></span></div><div class="ams-stem" style="background:'+stemCol+'"></div><div class="ams-lbl" style="font-family:monospace" title="'+r.b+' · '+r.c+' ('+hexLbl+')">'+hexLbl+'</div></div>';
+}
+
+function editPrinterHours(pid){
+  if(locked)return;
+  const p=printers.find(x=>x.id===pid);
+  if(!p)return;
+  const ip=(p.ip||'').trim();
+  const live=bambuData[ip];
+  const liveAdd=(live&&typeof live.added_hours==='number')?live.added_hours:0;
+  const cur=Math.round((Number(p.hours)||0)+liveAdd);
+  const val=prompt('Total print hours for '+p.name+':',cur);
+  if(val===null)return;
+  const num=parseFloat(val.replace(',','.'));
+  if(!isNaN(num)&&num>=0){
+    p.hours=Math.max(0,num-liveAdd);
+    saveLoc();renderOverview();
+  }
+}
+function makeTempWidget(type,cur,tar,idx){
+  const curNum=Number(cur)||0;
+  const tarNum=Number(tar)||0;
+  const isRed=(type==='nz'&&curNum>150)||(type==='bd'&&curNum>=60);
+  const isHot=tarNum>0||curNum>=45;
+  const stroke=isRed?'#ef4444':(isHot?'#f97316':(dark?'#64748b':'#94a3b8'));
+  const fill=isRed?(dark?'#450a0a':'#fee2e2'):(isHot?(dark?'#431407':'#ffedd5'):(dark?'#282a30':'#f1f5f9'));
+  const txtCol=isRed?(dark?'#fca5a5':'#b91c1c'):(isHot?(dark?'#fdba74':'#c2410c'):(dark?'#f1f5f9':'#1e293b'));
+  const tarTxt=tarNum>0?(tar+'°'):'—';
+  const comboTxt=cur+'°/'+tarTxt;
+  const badge=(typeof idx==='number'||typeof idx==='string')?('<span class="t-idx">'+idx+'</span>'):'';
+  const pulseCls=(type==='nz'&&curNum>150)?' nz-hot':'';
+  const svg=type==='nz'
+    ?'<svg viewBox="0 0 38 34"><path d="M9 2.5 H29 V12.5 H35.5 V23.5 H28 L21.5 31.5 H16.5 L10 23.5 H2.5 V12.5 H9 Z" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.6" stroke-linejoin="round"/></svg>'
+    :'<svg viewBox="0 0 38 34"><rect x="3" y="4" width="32" height="20" rx="4" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.6"/><path d="M9 24 V30 M29 24 V30 M4 30 H34" stroke="'+stroke+'" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  return '<div class="t-widget '+type+pulseCls+'" title="'+(type==='nz'?'Nozzle':'Bed')+((typeof idx==='number'||typeof idx==='string')?' #'+idx:'')+': '+cur+'° / Target '+tarTxt+'">'
+    +'<div class="t-icon" style="width:38px;height:34px">'+badge+svg+'</div>'
+    +'<span class="t-tar" style="white-space:nowrap">'+comboTxt+'</span>'
+    +'</div>';
+}
+
+function renderPrinterCard(p,anyAvail){
+  const slots=p.slots||new Array();
+  const len=slots.length;
+  const ip=(p.ip||'').trim();
+  const live=bambuData[ip];
+  const isMqtt=isLivePrinter(p);
+  const liveSlots=(live&&live.online&&Array.isArray(live.slots))?live.slots:new Array();
+  let used=0;
+  for(let k=0;k<len;k++){
+    if(isMqtt){
+      if(liveSlots[k]&&liveSlots[k].mat)used++;
+    }else if(resolveSlotRoll(slots[k])){
+      used++;
+    }
+  }
+  const letters=new Array('A','B','C','D');
+  let rows=new Array();
+  if(isFourSlotType(p)){
+    for(let u=0;u<len;u+=4){
+      rows.push({tag:len>4?letters[u/4]:'',items:slots.slice(u,u+4).map((s,i)=>({s,i:u+i}))});
+    }
+  }else if(len===7){
+    rows=new Array(
+      {tag:'',items:new Array(1,3,5).map(i=>({s:slots[i],i}))},
+      {tag:'',items:new Array(0,2,4,6).map(i=>({s:slots[i],i}))}
+    );
+  }else if(len===9){
+    rows=new Array(
+      {tag:'',items:new Array(1,3,5,7).map(i=>({s:slots[i],i}))},
+      {tag:'',items:new Array(0,2,4,6,8).map(i=>({s:slots[i],i}))}
+    );
+  }else{
+    rows=new Array({tag:'',items:slots.map((s,i)=>({s,i}))});
+  }
+  const visualHtml=rows.map(rw=>{
+    const tagH=rw.tag?('<span class="ams-tag" title="AMS '+rw.tag+'">'+rw.tag+'</span>'):'';
+    const itemsH=rw.items.map(x=>makeAmsTile(p,x.s,x.i,anyAvail)).join('');
+    return '<div class="ams-row">'+tagH+itemsH+'</div>';
+  }).join('');
+  const amsBadge=isFourSlotType(p)&&len>4?' · '+(len/4)+' AMS':'';
+  let stBadge='';
+  let subInfoHtml='';
+  if(ip){
+    const st=prtStatus[p.id]||'checking';
+    if(st==='online')stBadge='<span class="p-st on" title="'+t('tipPingNow',{ip})+'" onclick="fetchBambuStatus()">'+t('online')+'</span>';
+    else if(st==='offline')stBadge='<span class="p-st off" title="'+t('tipPingUnreach',{ip})+'" onclick="fetchBambuStatus()">'+t('offline')+'</span>';
+    else stBadge='<span class="p-st chk" title="'+t('tipPinging',{ip})+'" onclick="fetchBambuStatus()">'+t('checking')+'</span>';
+    if(live&&live.online){
+      let nzHtml='';
+      if(Array.isArray(live.rack_nozzles)&&live.rack_nozzles.length>1){
+        const headObj=live.head_nozzle||{cur:live.nozzle||0,tar:live.nozzle_target||0};
+        const headHtml=makeTempWidget('nz',headObj.cur,headObj.tar,'K');
+        const sepHtml='<div style="width:1px;height:36px;background:var(--brd);margin:0 2px;align-self:center"></div>';
+        const rackHtml=live.rack_nozzles.map(n=>makeTempWidget('nz',n.cur,n.tar)).join('');
+        nzHtml=headHtml+sepHtml+rackHtml;
+      }else if(Array.isArray(live.rack_nozzles)&&live.rack_nozzles.length===1){
+        const headObj=live.head_nozzle||{cur:live.nozzle||0,tar:live.nozzle_target||0};
+        nzHtml=makeTempWidget('nz',headObj.cur,headObj.tar,1)+makeTempWidget('nz',live.rack_nozzles[0].cur,live.rack_nozzles[0].tar,2);
+      }else if(Array.isArray(live.nozzles)&&live.nozzles.length>1){
+        nzHtml=live.nozzles.map((n,idx)=>makeTempWidget('nz',n.cur,n.tar,idx+1)).join('');
+      }else{
+        nzHtml=makeTempWidget('nz',live.nozzle||0,live.nozzle_target||0);
+      }
+      const bdHtml=makeTempWidget('bd',live.bed||0,live.bed_target||0);
+      let lines='<div class="temp-wrap"><div class="temp-row">'+nzHtml+'</div>'+bdHtml+'</div>';
+      const gSt=(live.state||'').toUpperCase();
+      if(gSt==='RUNNING'||gSt==='PAUSE'||gSt==='PREPARE'){
+        const ico=gSt==='PAUSE'?'⏸️':'▶️';
+        const remTxt=live.remaining>0?(' · '+fmtMins(live.remaining)):'';
+        lines+='<div style="margin-top:5px"><span class="job-pill" style="margin-left:0" title="Print Progress & Remaining Time">'+ico+' '+(live.percent||0)+'%'+remTxt+'</span></div>';
+      }else{
+        lines+='<div style="margin-top:5px"><span class="temp" style="margin-left:0;cursor:default" title="Printer Status">💤 Standby</span></div>';
+      }
+      subInfoHtml=lines;
+    }
+  }
+  const baseHrs=Number(p.hours)||0;
+  const liveAdd=(live&&typeof live.added_hours==='number')?live.added_hours:0;
+  const dispHrs=Math.round(baseHrs+liveAdd);
+  const hrsTitle=locked?'Unlock (🔒) to edit total print hours':'Click to set total machine print hours';
+  const hrsCursor=locked?'default':'pointer';
+  const footerHtml='<div style="display:flex;justify-content:flex-end;margin-top:6px"><span style="font-size:10px;color:var(--sub);font-weight:600;cursor:'+hrsCursor+'" title="'+hrsTitle+'" onclick="editPrinterHours('+p.id+')">⏱️ '+dispHrs.toLocaleString()+'h</span></div>';
+  return '<div class="p-card" style="display:flex;flex-direction:column;justify-content:space-between"><div><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0;flex:1"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px"><b>'+p.name+'</b>'+stBadge+'</div>'+subInfoHtml+'</div><span style="font-size:11px;color:var(--sub);white-space:nowrap;flex-shrink:0;margin-left:8px">'+used+'/'+len+' '+t('loaded')+amsBadge+'</span></div><div class="ams-visual">'+visualHtml+'</div></div>'+footerHtml+'</div>';
+}
+
+function renderOverview(){
+  prtOvGrid.style.display=ovOpen?'flex':'none';
+  bOvTog.textContent=ovOpen?t('hide'):t('show');
+  if(!printers.length){
+    prtOvGrid.innerHTML='<div style="font-size:12px;color:var(--sub);padding:4px 2px">'+t('noPrtOv')+'</div>';
+    return;
+  }
+  sortPrintersList();
+  const anyAvail=hasAvailRolls();
+  if(printers.length<=3){
+    prtOvGrid.innerHTML='<div class="ov-grid single-row">'+printers.map(p=>renderPrinterCard(p,anyAvail)).join('')+'</div>';
+    return;
+  }
+  const p4=printers.filter(p=>isFourSlotType(p));
+  const pMulti=printers.filter(p=>!isFourSlotType(p));
+  let html='';
+  if(p4.length)html+='<div class="ov-grid">'+p4.map(p=>renderPrinterCard(p,anyAvail)).join('')+'</div>';
+  if(pMulti.length)html+='<div class="ov-grid">'+pMulti.map(p=>renderPrinterCard(p,anyAvail)).join('')+'</div>';
+  prtOvGrid.innerHTML=html;
+}
+
+function render(){
+  renderOverview();
+  const q=srch.value.toLowerCase();
+  bSp.classList.toggle('act',flt==='sp');bEm.classList.toggle('act',flt==='emp');bSm.classList.toggle('act',flt==='smp');
+  const qM=rolls.filter(r=>(r.b+' '+r.m+' '+r.c+' '+(r.tags||new Array()).join(' ')+' '+(r.smp?'sample':'')).toLowerCase().includes(q));
+  const sp=qM.filter(r=>!r.smp&&!isEol(r)),sm=qM.filter(r=>r.smp);
+  const stTot=sp.reduce((s,r)=>s+(+r.st||0),0);
+  const iuTot=sp.reduce((s,r)=>s+(+r.iu||0),0);
+  cSp.textContent='📦 '+stTot+' • 🪜 '+iuTot;
+  cEm.textContent=sp.filter(r=>!(r.st+r.iu)&&!isEol(r)).length;
+  cSm.textContent=sm.reduce((s,r)=>s+r.st+r.iu,0);
+  cKg.textContent=sp.reduce((s,r)=>s+(r.st+r.iu)*r.w,0).toFixed(2)+' kg';
+  let sh=qM.filter(r=>flt==='all'||(flt==='sp'?!r.smp&&!isEol(r):(flt==='smp'?r.smp:!(r.st+r.iu)&&!isEol(r)&&!r.smp)));
+  if(sCol)sh.sort((a,b)=>{const g=x=>sCol==='az'?(x.b+' '+x.m+' '+x.c):(sCol==='q'?x.st+x.iu:(sCol==='t'?(x.st+x.iu)*x.w:x[sCol]));return(typeof g(a)==='number'?g(a)-g(b):String(g(a)).localeCompare(String(g(b))))*sAsc});
+  list.innerHTML=sh.map(r=>{
+    const cq=r.st+r.iu;
+    const tHtml=(r.tags||new Array()).map(tid=>{const tg=TAGS.find(x=>x.id===tid)||{name:tid.toUpperCase(),bg:'#e0f2fe',fg:'#0369a1'};return '<span class="tag" style="background:'+tg.bg+';color:'+tg.fg+'">'+tg.name+'</span>'}).join('');
+    const smpH=r.smp?('<span class="tag smp">'+t('sampleTag')+'</span>'):'';
+    const nzV=r.nz||'-';
+    const bdV=r.bd||'-';
+    const tmpTxt=(r.nz||r.bd)?(nzV+'°/'+bdV+'°'):'+';
+    const trCls=isEol(r)?'eol':(!cq?'empty':'');
+    return '<tr class="'+trCls+'" oncontextmenu="oCtx(event,'+r.id+')">'
+      +'<td><b>'+r.b+'</b>'+smpH+tHtml+'</td>'
+      +'<td>'+r.m+'<span class="temp" title="'+t('tipTemp')+'" onclick="openTmp('+r.id+')">'+tmpTxt+'</span></td>'
+      +'<td><span class="cbtn"><span class="swatch" title="'+t('tipCol')+'" style="background:'+(r.rgb||'transparent')+'" onclick="openCol('+r.id+')"></span>'+r.c+'</span></td>'
+      +'<td><div style="display:inline-flex;align-items:center;gap:5px"><span class="chip st '+(!cq?'dim':'')+'" title="'+t('tipRem1')+'" onclick="adjQ('+r.id+',-1)">−</span><b style="min-width:14px">'+cq+'</b><span class="chip st" title="'+t('tipAdd1')+'" onclick="adjQ('+r.id+',1)">+</span></div></td>'
+      +'<td><span class="chip st '+(!r.st?'dim':'')+'" title="'+t('tipSt')+'" onclick="mv('+r.id+',1)">📦 '+r.st+'</span> <span class="chip iu '+(!r.iu?'dim':'')+'" title="'+t('tipIu')+'" onclick="mv('+r.id+',-1)">🪜 '+r.iu+'</span></td>'
+      +'<td>'+(r.smp?'-':(+r.w).toFixed(2))+'</td>'
+      +'<td><b>'+(r.smp?'-':(cq*r.w).toFixed(2))+'</b></td>'
+      +'</tr>';
+  }).join('');
+}
+function openPrinters(){
+  pName.value='';pIp.value='';pSn.value='';pCode.value='';renderPrinters();prtDlg.showModal();
+}
+
+function addPrinter(){
+  const name=pName.value.trim();
+  if(!name)return alert(t('alertPrtName'));
+  const ip=pIp.value.trim();
+  const sn=pSn.value.trim();
+  const code=pCode.value.trim();
+  const count=parseInt(pSlots.value)||4;
+  const p={id:Date.now(),name,ip,sn,code,base:count,hours:0,slots:Array(count).fill(null)};
+  printers.push(p);
+  sortPrintersList();
+  pName.value='';pIp.value='';pSn.value='';pCode.value='';saveLoc();renderPrinters();renderOverview();
+  if(ip)fetchBambuStatus();
+}
+
+function setPrinterField(pid,key,val){
+  const p=printers.find(x=>x.id===pid);
+  if(!p)return;
+  p[key]=val.trim();
+  if(isLivePrinter(p)){
+    p.slots=Array((p.slots||new Array()).length).fill(null);
+  }
+  delete prtStatus[pid];
+  saveLoc();render();
+  if(p.ip)fetchBambuStatus();
+  else if(prtDlg.open)renderPrinters();
+}
+
+function addAmsUnit(pid){
+  const p=printers.find(x=>x.id===pid);
+  if(!p||isLivePrinter(p)||!isFourSlotType(p)||p.slots.length>=16)return;
+  p.base=4;
+  p.slots.push(null,null,null,null);
+  sortPrintersList();saveLoc();render();
+  if(prtDlg.open)renderPrinters();
+}
+
+function remAmsUnit(pid){
+  const p=printers.find(x=>x.id===pid);
+  if(!p||isLivePrinter(p)||!isFourSlotType(p)||p.slots.length<=4)return;
+  const last4=p.slots.slice(-4);
+  if(last4.some(Boolean)&&!confirm(t('confRemAms')))return;
+  pushUndo();
+  p.slots.splice(-4,4);
+  sortPrintersList();saveLoc();render();
+  if(prtDlg.open)renderPrinters();
+}
+
+function delPrinter(pid){
+  const p=printers.find(x=>x.id===pid);
+  if(!p||!confirm(t('confDelPrt',{name:p.name})))return;
+  pushUndo();
+  delete prtStatus[pid];
+  printers=printers.filter(x=>x.id!==pid);
+  saveLoc();renderPrinters();render();
+}
+
+function setSlotLevel(pid,idx,lvl){
+  const p=printers.find(x=>x.id===pid);
+  if(!p||isLivePrinter(p))return;
+  const cur=p.slots[idx];
+  if(cur&&typeof cur==='object'&&cur.rid){
+    cur.lvl=lvl;
+    saveLoc();renderOverview();
+    if(slotPickDlg.open)openSlotPick(pid,idx);
+  }
+}
+
+function openSlotPick(pid,idx){
+  const p=printers.find(x=>x.id===pid);
+  if(!p||isLivePrinter(p))return;
+  pickPid=pid;pickIdx=idx;
+  const resolved=resolveSlotRoll(p.slots[idx]);
+  if(!resolved&&!hasAvailRolls())return;
+  spTitle.textContent=p.name+' · '+t('slot')+' '+slotLabel(p,idx);
+  spUnlBtn.style.display=resolved?'inline-block':'none';
+  if(resolved){
+    const cur=resolved.r;
+    const curLvl=resolved.lvl;
+    spCurInfo.innerHTML='<div class="row" style="margin-bottom:8px"><span class="cbtn"><span class="slot-dot" style="background:'+(cur.rgb||'transparent')+'"></span><b>'+cur.b+' '+cur.m+' — '+cur.c+'</b></span></div>'
+      +'<div class="row"><span style="color:var(--sub);font-size:11px">'+t('remLvl')+'</span><div class="lvl-grp">'
+      +'<button class="lvl-btn '+(curLvl===100?'on':'')+'" onclick="setSlotLevel('+pid+','+idx+',100)">'+t('lvl100')+'</button>'
+      +'<button class="lvl-btn '+(curLvl===50?'on':'')+'" onclick="setSlotLevel('+pid+','+idx+',50)">'+t('lvl50')+'</button>'
+      +'<button class="lvl-btn '+(curLvl===25?'on':'')+'" onclick="setSlotLevel('+pid+','+idx+',25)">'+t('lvl25')+'</button>'
+      +'</div></div>';
+  }else{
+    spCurInfo.innerHTML='<span style="color:var(--sub)">'+t('slotEmptyMsg')+'</span>';
+  }
+  const availRolls=rolls.filter(r=>!isEol(r));
+  spRollList.innerHTML=availRolls.length?availRolls.map(r=>'<div class="slot-row"><div style="display:flex;align-items:center;gap:6px"><span class="slot-dot" style="background:'+(r.rgb||'transparent')+'"></span><span><b>'+r.b+'</b> '+r.m+' · '+r.c+' <small style="color:var(--sub)">(📦 '+r.st+' · 🪜 '+r.iu+')</small></span></div><button class="btn-xs" onclick="pickSlotRoll('+r.id+')">'+(resolved?t('replace'):t('load'))+'</button></div>').join(''):'<div style="text-align:center;color:var(--sub);padding:12px">'+t('noOtherIu')+'</div>';
+  if(!slotPickDlg.open)slotPickDlg.showModal();
+}
+
+function pickSlotRoll(rid){
+  const p=printers.find(x=>x.id===pickPid);
+  if(!p||isLivePrinter(p))return;
+  p.slots[pickIdx]={rid,lvl:100};
+  saveLoc();renderOverview();
+  slotPickDlg.close();
+}
+
+function unloadPickedSlot(){
+  const p=printers.find(x=>x.id===pickPid);
+  if(!p||isLivePrinter(p))return;
+  p.slots[pickIdx]=null;
+  saveLoc();renderOverview();
+  slotPickDlg.close();
+}
+
+function renderPrinters(){
+  sortPrintersList();
+  if(!printers.length){
+    prtList.innerHTML='<div style="text-align:center;color:var(--sub);padding:16px">'+t('noPrtList')+'</div>';
+    return;
+  }
+  prtList.innerHTML=printers.map(p=>{
+    const is4=isFourSlotType(p);
+    const isMqtt=isLivePrinter(p);
+    const amsCnt=p.slots.length/4;
+    const used=(p.slots||new Array()).filter(s=>!!resolveSlotRoll(s)).length;
+    const addAmsB='<button class="tonal btn-xs" '+(amsCnt>=4?'disabled':'')+' onclick="addAmsUnit('+p.id+')">+ AMS ('+amsCnt+'/4)</button>';
+    const remAmsB=amsCnt>1?('<button class="tonal btn-xs" title="'+t('tipRemAms')+'" onclick="remAmsUnit('+p.id+')">− AMS</button>'):'';
+    const amsBtns=(is4&&!isMqtt)?(addAmsB+remAmsB):'';
+    let stBadge='';
+    if((p.ip||'').trim()){
+      const st=prtStatus[p.id]||'checking';
+      stBadge=st==='online'?('<span class="p-st on">'+t('online')+'</span>'):(st==='offline'?('<span class="p-st off">'+t('offline')+'</span>'):('<span class="p-st chk">'+t('checking')+'</span>'));
+    }
+    const vIp=(p.ip||'').replace(/"/g,'&quot;');
+    const vSn=(p.sn||'').replace(/"/g,'&quot;');
+    const vCd=(p.code||'').replace(/"/g,'&quot;');
+    const subInfo=isMqtt?'Live MQTT Auto-Sync':(p.slots.length+' slots · '+used+' '+t('loaded'));
+    const inps='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">'
+      +'<input value="'+vIp+'" placeholder="IP Address" style="margin:0;font-size:11px" onchange="setPrinterField('+p.id+',\'ip\',this.value)">'
+      +'<input value="'+vSn+'" placeholder="Serial Number" style="margin:0;font-size:11px" onchange="setPrinterField('+p.id+',\'sn\',this.value)">'
+      +'<input value="'+vCd+'" placeholder="Access Code" style="margin:0;font-size:11px" onchange="setPrinterField('+p.id+',\'code\',this.value)">'
+      +'</div>';
+    return '<div class="p-card"><div class="row" style="margin-bottom:6px"><div><b>🖨️ '+p.name+'</b>'+stBadge+'<div style="font-size:11px;color:var(--sub);margin-top:2px">'+subInfo+'</div></div><div style="display:flex;gap:4px;align-items:center">'+amsBtns+'<button class="danger btn-xs" onclick="delPrinter('+p.id+')">'+t('deleteBtn')+'</button></div></div>'+inps+'</div>';
+  }).join('');
+}
+const oCtx=(e,id)=>{
+  e.preventDefault();
+  const r=rolls.find(x=>x.id===id);
+  if(!r)return;
+  cId=id;
+  cRet.style.display=cEmp.style.display=r.iu?'block':'none';
+  const rTags=r.tags||new Array();
+  const extra=rTags.filter(tid=>!TAGS.some(tg=>tg.id===tid)).map(tid=>({id:tid,name:tid.toUpperCase()}));
+  cTags.innerHTML=TAGS.concat(extra).map(tg=>'<div onclick="togT(\''+tg.id.replace(/'/g,"\\'")+'\')">'+(rTags.includes(tg.id)?'✅':'🏷️')+' '+t('toggleTag')+' '+tg.name+'</div>').join('');
+  ctx.style.display='block';
+  const x=Math.min(e.clientX,innerWidth-ctx.offsetWidth-6),y=Math.min(e.clientY,innerHeight-ctx.offsetHeight-6);
+  Object.assign(ctx.style,{left:Math.max(6,x)+'px',top:Math.max(6,y)+'px'});
+};
+const togT=tid=>{const r=rolls.find(x=>x.id===cId);if(!r)return;r.tags=r.tags||new Array();r.tags=r.tags.includes(tid)?r.tags.filter(x=>x!==tid):r.tags.concat(tid);saveLoc();render()};
+const addCustomTag=()=>{const name=prompt(t('promptTag'));if(!name||!name.trim())return;const tid=name.trim().toUpperCase();const r=rolls.find(x=>x.id===cId);if(r){r.tags=r.tags||new Array();if(!r.tags.includes(tid))r.tags.push(tid);saveLoc();render()}};
+const ctxAct=a=>{const r=rolls.find(x=>x.id===cId);if(!r)return;if(a==='edit')openEdit(r);else if(a==='del'){if(confirm(t('confDelRoll',{b:r.b,m:r.m,c:r.c}))){pushUndo();rolls=rolls.filter(x=>x.id!==cId);saveLoc();render()}}else{if(!r.iu)return;r.iu--;if(a==='ret')r.st++;saveLoc();render()}};
+
+const openAdd=()=>{eId=0;refreshDropdowns();dlgT.textContent=t('addFil');dlgB.textContent=t('addBtn');qaRow.style.display='grid';col.value='';qty.value=DEF_Q;stat.value='st';isSmp.checked=false;wRow.style.display='flex';wt.value=SLIDER.def;wV.textContent=SLIDER.def.toFixed(2)+' kg';addDlg.showModal()};
+const openEdit=r=>{eId=r.id;refreshDropdowns();if(r.b&&!BRANDS.includes(r.b))bSel.innerHTML='<option value="'+r.b.replace(/"/g,'&quot;')+'">'+r.b+'</option>'+bSel.innerHTML;if(r.m&&!MATS.includes(r.m))mSel.innerHTML='<option value="'+r.m.replace(/"/g,'&quot;')+'">'+r.m+'</option>'+mSel.innerHTML;dlgT.textContent=t('editFil');dlgB.textContent=t('saveBtn');qaRow.style.display='none';bSel.value=r.b;mSel.value=r.m;col.value=r.c;isSmp.checked=!!r.smp;wRow.style.display=r.smp?'none':'flex';wt.value=r.w;wV.textContent=(+r.w).toFixed(2)+' kg';addDlg.showModal()};
+const toHex=v=>{v=v.trim();if(/^#[0-9a-f]{6}$/i.test(v))return v;const m=v.match(/^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/);return m?'#'+[m[1],m[2],m[3]].map(n=>Math.min(255,+n).toString(16).padStart(2,'0')).join(''):''};
+const syncPick=v=>{const h=toHex(v);if(h)cPick.value=h};
+const openCol=id=>{cId=id;const r=rolls.find(x=>x.id===id);cTxt.value=r.rgb||'';cPick.value=toHex(r.rgb||'')||'#0b57d0';colDlg.showModal()};
+const saveCol=()=>{const r=rolls.find(x=>x.id===cId);if(r){const v=cTxt.value.trim();r.rgb=toHex(v)||v;saveLoc();render()}colDlg.close()};
+const openTmp=id=>{cId=id;const r=rolls.find(x=>x.id===id);tNoz.value=r.nz||'';tBed.value=r.bd||'';tmpDlg.showModal()};
+const saveTmp=()=>{const r=rolls.find(x=>x.id===cId);if(r){r.nz=tNoz.value.trim();r.bd=tBed.value.trim();saveLoc();render()}tmpDlg.close()};
+const saveRoll=()=>{if(!col.value.trim())return alert(t('alertColor'));const q=+qty.value,st=stat.value==='st'?q:0,iu=stat.value==='iu'?q:0,smp=isSmp.checked?1:0;if(eId){const r=rolls.find(x=>x.id===eId);Object.assign(r,{b:bSel.value,m:mSel.value,c:col.value.trim(),smp,w:+wt.value})}else rolls.push({id:Date.now(),b:bSel.value,m:mSel.value,c:col.value.trim(),st,iu,smp,w:+wt.value,tags:new Array(),rgb:'',nz:'',bd:''});addDlg.close();saveLoc();render()};
+
+const mv=(id,d)=>{const r=rolls.find(x=>x.id===id);if(!r)return;if(d===1&&r.st){r.st--;r.iu++}else if(d===-1&&r.iu){r.iu--;r.st++}saveLoc();render()};
+const adjQ=(id,d)=>{const r=rolls.find(x=>x.id===id);if(!r)return;if(d>0)r.st=(+r.st||0)+1;else if(r.st>0)r.st--;else if(r.iu>0)r.iu--;saveLoc();render()};
+
+const parseData=(txt,isBrowser)=>{
+  const p=JSON.parse(txt);
+  if(!Array.isArray(p)){
+    if(Array.isArray(p.brands)&&p.brands.length)BRANDS=p.brands;
+    if(Array.isArray(p.mats)&&p.mats.length)MATS=p.mats;
+    if(Array.isArray(p.tags)&&p.tags.length)TAGS=p.tags;
+    refreshDropdowns();
+    if(typeof p.dark!=='undefined')setDark(p.dark);
+    if(p.mw)setW(p.mw);
+    if(p.lang)setLang(p.lang);
+    if(typeof p.sCol!=='undefined'){sCol=p.sCol;sAsc=p.sAsc||1}
+    if(typeof p.ovOpen!=='undefined')ovOpen=p.ovOpen?1:0;
+    if(isBrowser&&p.saved)setSavedTxt(p.saved);
+    const rawPrts=Array.isArray(p.printers)?p.printers:new Array();
+    printers=rawPrts.map(pr=>{
+      const curSlots=Array.isArray(pr.slots)?pr.slots:new Array();
+      const base=pr.base||(curSlots.length%4===0?4:curSlots.length);
+      const len=curSlots.length||base;
+      const isMqtt=!!((pr.ip||'').trim()&&(pr.sn||'').trim()&&(pr.code||'').trim());
+      const cleanSlots=isMqtt?Array(len).fill(null):curSlots.map((s,i)=>{
+        if(s&&typeof s==='object'&&s.rid)return s;
+        if(typeof s==='number')return {rid:s,lvl:(Array.isArray(pr.levels)&&pr.levels[i])||100};
+        return null;
+      });
+      return {...pr,ip:pr.ip||'',sn:pr.sn||'',code:pr.code||'',base,hours:Number(pr.hours)||0,slots:cleanSlots};
+    });
+    sortPrintersList();
+  }else{printers=new Array();}
+  const rawRolls=Array.isArray(p)?p:(p.rolls||new Array());
+  rolls=rawRolls.map(r=>({tags:r.tags||(r.eol?new Array('eol'):new Array()),smp:r.smp?1:0,b:r.b||r.brand,m:r.m||r.mat,c:r.c||r.col,rgb:r.rgb||'',nz:r.nz||'',bd:r.bd||'',st:r.st??r.storage??0,iu:(r.iu??r.inUse??0)+(r.ams??0),w:r.w??r.wt??1,id:r.id||Date.now()+Math.random()}));
+  prtStatus={};pushPrintersToBridge();render();fetchBambuStatus();
+};
+
+const clrLoc=()=>{if(confirm(t('confClrCache'))){pushUndo();localStorage.removeItem(STORE);rolls=new Array();printers=new Array();prtStatus={};if(hasDesktopApi())window.pywebview.api.save_vault('');else pushPrintersToBridge();setSavedTxt('');render();optDlg.close()}};
+const saveTxt=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({dark,mw,sCol,sAsc,ovOpen,lang,brands:BRANDS,mats:MATS,tags:TAGS,rolls,printers:cleanPrintersForSave()})],{type:'text/plain'}));a.download='filament.txt';a.click()};
+const loadTxt=e=>{const f=e.target.files.item(0);if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{parseData(ev.target.result,0);saveLoc();optDlg.close()}catch{alert(t('alertInvFile'))}};rd.readAsText(f);e.target.value=''};
+
+let appStarted=false;
+async function initApp(){
+  if(appStarted)return;
+  appStarted=true;
+  document.body.classList.add('locked');setW('m');setSavedTxt('');applyLang();
+  let loaded=false;
+  if(hasDesktopApi()){
+    try{
+      const diskData=await window.pywebview.api.load_vault();
+      if(diskData){parseData(diskData,1);loaded=true;}
+    }catch{}
+  }
+  if(!loaded){
+    try{const s=localStorage.getItem(STORE);if(s){parseData(s,1);if(hasDesktopApi())saveLoc();}}catch{}
+  }
+  render();fetchBambuStatus();
+  setInterval(()=>fetchBambuStatus(),3000);
+}
+
+window.addEventListener('pywebviewready',initApp);
+setTimeout(()=>{if(!appStarted)initApp();},400);
+</script></body></html>
