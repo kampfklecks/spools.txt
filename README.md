@@ -2,7 +2,7 @@
 <img width="1449" height="655" alt="image" src="https://github.com/user-attachments/assets/29898191-5afb-4bf0-a189-6ef09f7117ef" />
 <br>
 DISCLAIMER: THIS PROJECT IS STILL UNDER DEVELOPEMENT. USE AT YOUR OWN RISK.<br><br>
-INFO: The filament brands are not associated with the project. This is my own little project to sort and track filament for 3d printing!<br><br>
+INFO: The filament brands are not associated with the project. This is my own little project to sort and track filament for 3d printing!
 <br><br>
 Project structure:<br>
 html-server: index.html, lang.js, ping.php files<br>
