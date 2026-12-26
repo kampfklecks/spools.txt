@@ -1,6 +1,7 @@
 # spools.txt
 <img width="1449" height="655" alt="image" src="https://github.com/user-attachments/assets/29898191-5afb-4bf0-a189-6ef09f7117ef" />
 <br>
+
 > [!WARNING]
 > **DISCLAIMER:** THIS PROJECT IS STILL UNDER DEVELOPMENT. USE AT YOUR OWN RISK.
 
@@ -35,4 +36,32 @@
 * **Custom Lists:** Add, edit, or reset your own lists of **Brands**, **Materials**, and color-coded **Tags**.
 * **Backup & Restore:** Export your entire vault and printer setup to a portable **`filament.txt`** file and re-import it anytime.
 * **UI & Diagnostics:** Switch between **Light/Dark Mode**, adjust layout width (**Small / Medium / Large**), choose your language (**English, Deutsch, Español**), use the **Undo** button for accidental deletions, or inspect live traffic in the **MQTT Communication Log**.
+
+---
+
+### 🐍 Run the Python Code Yourself
+
+1. Install **Python** and **pip**.
+2. Install the required dependencies:
+   ```powershell
+   py -m pip install pywebview paho-mqtt
+   ```
+3. Start the application:
+   ```powershell
+   python .\main.py
+   ```
+
+---
+
+### 📦 Compile the Executable Yourself
+
+1. Install **Python** and **pip**.
+2. Install the required dependencies:
+   ```powershell
+   py -m pip install pywebview paho-mqtt pyinstaller
+   ```
+3. Build the standalone `.exe`:
+   ```powershell
+   py -m pyinstaller --noconsole --onefile --add-data ".\index.html;." --add-data ".\lang.js;." .\main.py
+   ```
 
