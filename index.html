@@ -831,7 +831,7 @@ function resolveMqttRemain(ip, idx, slot) {
       hexDist(String(x.rgb || '').toUpperCase(), hex) <= 45
     );
 
-    // 2. Fallback: Material (oder Basismaterial wie PLA) + Farbe (falls Marke abweicht)
+    // 2. Fallback: Material (oder Basismaterial wie PLA) + Farbe
     if (!invRoll) {
       const baseMat = parsed.mat.split(' ')[0].toLowerCase();
       invRoll = validRolls.find(x =>
@@ -851,17 +851,16 @@ function resolveMqttRemain(ip, idx, slot) {
     }
   } catch (e) {}
 
-  // Solange MQTT 100% (unkalibriert) meldet ODER der MQTT-Wert noch nicht kleiner als der gespeicherte Wert ist:
-  if (savedInvRem !== null && savedInvRem < 100) {
-    if (rawRem === null || rawRem === 100 || rawRem >= savedInvRem) {
-      return {
-        rem: manRem !== null ? manRem : savedInvRem,
-        isCached: true,
-        hasRfid: rawRem !== null
-      };
-    }
+  // Nur solange MQTT noch 100% (unkalibriert) oder keinen Wert liefert -> gespeicherten Inventar-Wert nehmen
+  if (savedInvRem !== null && savedInvRem < 100 && (rawRem === null || rawRem === 100)) {
+    return {
+      rem: manRem !== null ? manRem : savedInvRem,
+      isCached: true,
+      hasRfid: rawRem !== null
+    };
   }
 
+  // Sobald MQTT einen echten Wert < 100 sendet -> diesen Wert übernehmen
   const finalRem = rawRem !== null ? rawRem : (manRem !== null ? manRem : (savedInvRem !== null ? savedInvRem : 100));
   return {
     rem: finalRem,
@@ -869,6 +868,7 @@ function resolveMqttRemain(ip, idx, slot) {
     hasRfid: rawRem !== null
   };
 }
+
 
 
 function makeAmsTile(p, slotObj, idx, anyAvail) {
