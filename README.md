@@ -12,11 +12,15 @@
 
 ### Changelog
 
-1. Estimated Filament Level for non RFID Spools
-2. Saved Filament Level in your Inventory List
-3. Added Option to enable/disable MQTT Communication. Enabled by Default. Users can use the index.html now with disabled MQTT
+1. Estimated Filament Level for non RFID Spools <br> <img width="301" height="116" alt="image" src="https://github.com/user-attachments/assets/7879ccce-b4af-4109-98f4-1d9e81cb47bb" />
+
+2. Saved Filament Level in your Inventory List <br><img width="44" height="110" alt="image" src="https://github.com/user-attachments/assets/71f402af-bd2e-4312-aba7-8a3422d7c9c3" />
+
+3. Added Option to enable/disable MQTT Communication. Enabled by Default. Users can use the index.html now with disabled MQTT<br> <img width="343" height="30" alt="image" src="https://github.com/user-attachments/assets/9b68e8c2-edd0-4c78-9944-415acb6f7b94" />
+
 4. Refresh MQTT Button for manual refresh.
-5. The color name can now be added next to HEX-Code
+5. The color name can now be added next to HEX-Code <br> <img width="198" height="48" alt="image" src="https://github.com/user-attachments/assets/51a7bd4f-b305-4444-95a8-a31bd56c6a0a" />
+
 
 ---
 
