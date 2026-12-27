@@ -49,6 +49,7 @@ th:nth-child(4),td:nth-child(4){text-align:center}
 .ams-tile{width:100%;height:78px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 4px;cursor:pointer;position:relative;overflow:hidden;background:var(--card);border:1px solid rgba(128,128,128,.3);box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .12s,box-shadow .12s;user-select:none}
 .ams-tile:hover{transform:translateY(-2px);box-shadow:0 4px 8px rgba(0,0,0,.15)}
 .ams-tile.active-slot{border:2.5px solid #0b57d0;box-shadow:0 0 0 3px rgba(11,87,208,.45),0 4px 10px rgba(11,87,208,.3);transform:translateY(-2px) !important}
+.ams-tile.ambig-slot{border:2.5px solid #f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.35)}
 .ams-tile.empty{border:1.5px dashed var(--inp);color:var(--sub);box-shadow:none}
 .ams-tile.empty.off{opacity:.4;cursor:not-allowed;pointer-events:none}
 .ams-fill{position:absolute;left:0;right:0;bottom:0;z-index:0;transition:height .2s ease}
@@ -411,6 +412,7 @@ Object.assign(wt,{min:SLIDER.min,max:SLIDER.max,step:SLIDER.step,value:SLIDER.de
 
 let bambuData={};
 let mqttManualLvls = {};
+let mqttSlotSigs = {};
 
 const hasDesktopApi=()=>!!(window.pywebview&&window.pywebview.api);
 
@@ -614,10 +616,11 @@ function syncMqttToInventory() {
 
     info.slots.forEach((s, idx) => {
       if (!s || !s.mat) return;
-      const { rem } = resolveMqttRemain(ip, idx, s);
+      const resolved = resolveMqttRemain(ip, idx, s);
+      const rem = resolved.rem;
       const parsed = parseBambuFilament(s);
       const key = (parsed.brand + '|' + parsed.mat + '|' + parsed.hex).toLowerCase();
-      if (!groups[key]) groups[key] = { ...parsed, st: 0, iu: 0, partials: [] };
+      if (!groups[key]) groups[key] = { ...parsed, st: 0, iu: 0, partials: new Array() };
       if (rem !== 100) {
         groups[key].iu++;
         groups[key].partials.push(rem);
@@ -639,13 +642,14 @@ function syncMqttToInventory() {
 
     const allZero = g.partials.length > 0 && g.partials.every(v => v === 0);
 
+    // 1. Wenn noch NICHT im Inventar vorhanden -> einmalig als normale Zeile anlegen
     if (!r) {
       let initSt = g.st;
       let initIu = g.iu;
       let initLvls = g.partials;
       let initReset = false;
       if (allZero) {
-        initLvls = [];
+        initLvls = new Array();
         initReset = true;
         if (initIu > 0) initIu--;
         if (initSt > 0) { initSt--; initIu++; }
@@ -654,54 +658,66 @@ function syncMqttToInventory() {
         id: Date.now() + Math.floor(Math.random() * 100000),
         b: g.brand, m: g.mat, c: g.hex,
         st: initSt, iu: initIu, smp: 0, w: 1,
-        tags: ['auto-added'], rgb: g.hex, nz: '', bd: '',
+        tags: new Array(), rgb: g.hex, nz: '', bd: '',
         mqttLvls: initLvls, mqttSync: true, lvlReset: initReset
       };
       rolls.push(r);
       invChanged = true;
-    } else {
-      const isAuto = Array.isArray(r.tags) && r.tags.includes('auto-added');
+      return;
+    }
 
-      if (r.lvlReset) {
-        const hasFresh = g.st > 0 || g.partials.some(v => v > 0);
-        if (!hasFresh) return;
-        r.lvlReset = false;
+    // 2. Ab hier existiert das Filament bereits -> Stammdaten & Stückzahlen NICHT mehr überschreiben,
+    //    sondern nur noch Füllstände (inkl. mehrerer offener Rollen) abgleichen
+    if (r.lvlReset) {
+      const hasFresh = g.st > 0 || g.partials.some(v => v > 0);
+      if (!hasFresh) return;
+      r.lvlReset = false;
+    }
+
+    if (allZero) {
+      if ((r.mqttLvls && r.mqttLvls.length) || !r.lvlReset) {
+        r.mqttLvls = new Array();
+        r.lvlReset = true;
+        if (r.iu > 0) r.iu--;
+        if (r.st > 0) { r.st--; r.iu = (+r.iu || 0) + 1; }
+        invChanged = true;
       }
+      return;
+    }
 
-      if (allZero) {
-        if ((r.mqttLvls && r.mqttLvls.length) || !r.lvlReset) {
-          r.mqttLvls = [];
-          r.lvlReset = true;
-          if (r.iu > 0) r.iu--;
-          if (r.st > 0) { r.st--; r.iu = (+r.iu || 0) + 1; }
-          invChanged = true;
-        }
-        return;
-      }
+    const curLvls = Array.isArray(r.mqttLvls) ? [...r.mqttLvls] : new Array();
+    let updated = false;
 
-      const prevLvls = JSON.stringify(r.mqttLvls || []);
-      const newLvls = JSON.stringify(g.partials);
-
-      if (isAuto) {
-        if (r.st !== g.st || r.iu !== g.iu || prevLvls !== newLvls || !r.mqttSync) {
-          r.st = g.st;
-          r.iu = g.iu;
-          r.mqttLvls = g.partials;
-          r.mqttSync = true;
-          invChanged = true;
+    g.partials.forEach(liveVal => {
+      const matchIdx = curLvls.findIndex(v => Math.abs(v - liveVal) <= 8);
+      if (matchIdx >= 0) {
+        if (curLvls[matchIdx] !== liveVal) {
+          curLvls[matchIdx] = liveVal;
+          updated = true;
         }
       } else {
-        if (prevLvls !== newLvls || !r.mqttSync) {
-          r.mqttLvls = g.partials;
-          r.mqttSync = true;
-          invChanged = true;
+        curLvls.push(liveVal);
+        if ((+r.st || 0) > 0) {
+          r.st--;
+          r.iu = (+r.iu || 0) + 1;
+        } else if ((+r.iu || 0) < curLvls.length) {
+          r.iu = curLvls.length;
         }
+        updated = true;
       }
+    });
+
+    if (updated || !r.mqttSync) {
+      r.mqttLvls = curLvls;
+      r.mqttSync = true;
+      invChanged = true;
     }
   });
 
   return invChanged;
 }
+
+
 
 
 
@@ -736,6 +752,37 @@ async function fetchBambuStatus(){
         }
       }
     });
+        printers.forEach(p => {
+      if (!isLivePrinter(p)) return;
+      const ip = (p.ip || '').trim();
+      const info = bambuData[ip];
+      if (!info || !info.online || !Array.isArray(info.slots)) return;
+
+      info.slots.forEach((s, idx) => {
+        const key = ip + ':' + idx;
+        if (!s || !s.mat) {
+          // Slot wurde entladen -> Auswahl & Timer zurücksetzen
+          if (key in mqttManualLvls) {
+            delete mqttManualLvls[key];
+            changed = true;
+          }
+          delete mqttSlotSigs[key];
+          delete slotLastTick[key];
+          return;
+        }
+
+        const sig = (s.sub || s.mat || '') + '|' + (s.color || '') + '|' + (typeof s.remain === 'number' ? s.remain : 'none');
+        if (mqttSlotSigs[key] && mqttSlotSigs[key] !== sig) {
+          // Andere Spule / neuer RFID-Tag eingelegt -> Auswahl zurücksetzen
+          delete mqttManualLvls[key];
+          delete slotLastTick[key];
+          changed = true;
+        }
+        mqttSlotSigs[key] = sig;
+      });
+    });
+
+    if(updateEstimatedSlotUsage())changed=true;
     if(syncMqttToInventory())changed=true;
     if(changed){
       saveLoc();
@@ -810,6 +857,133 @@ function getInvFallbackForMqttSlot(p, idx) {
   return null;
 }
 
+// Ermittelt alle unterschiedlichen Füllstände einer Inventar-Zeile (z. B. 100% aus Lager + angebrochene Spulen)
+function getRollFillOptions(r, excludeSlot = null) {
+  if (!r) return new Array();
+  const partials = Array.isArray(r.mqttLvls) ? r.mqttLvls.map(v => Math.round(Number(v))) : new Array();
+  const usedIndices = new Set();
+  let usedFullCount = 0;
+
+  printers.forEach(p => {
+    const ip = (p.ip || '').trim();
+    if (isLivePrinter(p)) {
+      // Live-AMS-Slots prüfen
+      const info = bambuData[ip];
+      if (!info || !info.online || !Array.isArray(info.slots)) return;
+      info.slots.forEach((s, idx) => {
+        if (!s || !s.mat) return;
+        if (excludeSlot && excludeSlot.pid === p.id && excludeSlot.idx === idx) return;
+        const matched = findMatchingRollForSlot(s);
+        if (!matched || matched.id !== r.id) return;
+
+        const manKey = ip + ':' + idx;
+        const hasMan = typeof mqttManualLvls[manKey] === 'number';
+        const resolved = resolveMqttRemain(ip, idx, s);
+        const slotLvl = hasMan ? Math.round(mqttManualLvls[manKey]) : resolved.rem;
+
+        // Passenden Index in partials als "bereits im AMS belegt" markieren
+        const pIdx = partials.findIndex((pv, i) => !usedIndices.has(i) && Math.abs(pv - slotLvl) <= 8);
+        if (pIdx >= 0) {
+          usedIndices.add(pIdx);
+        } else if (slotLvl === 100) {
+          usedFullCount++;
+        }
+      });
+    } else {
+      // Manuelle Drucker-Slots prüfen
+      (p.slots || new Array()).forEach((s, idx) => {
+        if (!s || typeof s !== 'object' || s.rid !== r.id) return;
+        if (excludeSlot && excludeSlot.pid === p.id && excludeSlot.idx === idx) return;
+        if (typeof s.lvlIdx === 'number' && s.lvlIdx < partials.length) {
+          usedIndices.add(s.lvlIdx);
+        } else if ((s.lvl ?? 100) === 100) {
+          usedFullCount++;
+        }
+      });
+    }
+  });
+
+  const opts = new Array();
+
+  // Nur angebrochene Spulen anbieten, die aktuell NICHT in einem anderen Slot stecken
+  partials.forEach((v, idx) => {
+    if (!usedIndices.has(idx)) {
+      opts.push({ lvl: v, lvlIdx: idx, isNew: false });
+    }
+  });
+
+  // Nur volle 100%-Spulen anbieten, wenn nach Abzug der bereits belegten noch welche frei sind
+  const freeFull = Math.max(0, (+r.st || 0) - usedFullCount);
+  if (freeFull > 0) {
+    opts.push({ lvl: 100, lvlIdx: partials.length, isNew: true });
+  }
+
+  return opts.length ? opts.sort((a, b) => b.lvl - a.lvl) : new Array({ lvl: 100, lvlIdx: 0, isNew: true });
+}
+
+
+
+
+
+// Sucht passende Inventar-Zeile zu einem MQTT-Slot
+function findMatchingRollForSlot(slot) {
+  const parsed = parseBambuFilament(slot);
+  const hex = (slot.color || '#CBD5E1').toUpperCase();
+  const valid = (rolls || []).filter(x => x && !x.smp);
+  let r = valid.find(x =>
+    String(x.b || '').toLowerCase() === parsed.brand.toLowerCase() &&
+    String(x.m || '').toLowerCase() === parsed.mat.toLowerCase() &&
+    hexDist(String(x.rgb || '').toUpperCase(), hex) <= 45
+  );
+  if (!r) {
+    const baseMat = parsed.mat.split(' ')[0].toLowerCase();
+    r = valid.find(x =>
+      (String(x.m || '').toLowerCase() === parsed.mat.toLowerCase() ||
+       String(x.m || '').split(' ')[0].toLowerCase() === baseMat) &&
+      hexDist(String(x.rgb || '').toUpperCase(), hex) <= 30
+    );
+  }
+  if (!r && hex !== '#CBD5E1') {
+    r = valid.find(x => String(x.rgb || '').toUpperCase() === hex);
+  }
+  return r || null;
+}
+
+// Zweiter Dialog zur Auswahl des Füllstands
+let lvlPickDlg = null;
+function openLevelChoiceDlg(titleTxt, r, levels, onSelect) {
+  if (!lvlPickDlg) {
+    lvlPickDlg = document.createElement('dialog');
+    lvlPickDlg.style.width = '340px';
+    lvlPickDlg.onclick = e => { if (e.target === lvlPickDlg) lvlPickDlg.close(); };
+    document.body.appendChild(lvlPickDlg);
+  }
+  const bg = (r.rgb || '#CBD5E1').toUpperCase();
+  const fg = getContrast(bg);
+  lvlPickDlg.innerHTML =
+    '<b>' + titleTxt + '</b>' +
+    '<div style="font-size:12px;color:var(--sub);margin:4px 0 12px">' + r.b + ' ' + r.m + ' · ' + r.c + '</div>' +
+    '<div id="lvlChoiceList" style="display:grid;gap:6px;margin-bottom:12px"></div>' +
+    '<div class="row" style="justify-content:flex-end"><button class="tonal" onclick="lvlPickDlg.close()">' + t('cancel') + '</button></div>';
+
+  const listEl = lvlPickDlg.querySelector('#lvlChoiceList');
+    levels.forEach(item => {
+    const lv = typeof item === 'object' ? item.lvl : item;
+    const btn = document.createElement('button');
+    btn.className = 'tonal';
+    btn.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px';
+    btn.innerHTML =
+      '<span>Spule mit <b>' + lv + '%</b> Füllstand</span>' +
+      '<span style="background:' + bg + ';color:' + fg + ';padding:2px 8px;border-radius:6px;font-size:11px">' + lv + '%</span>';
+    btn.onclick = () => {
+      lvlPickDlg.close();
+      onSelect(item);
+    };
+    listEl.appendChild(btn);
+  });
+
+  lvlPickDlg.showModal();
+}
 
 
 function resolveMqttRemain(ip, idx, slot) {
@@ -818,56 +992,39 @@ function resolveMqttRemain(ip, idx, slot) {
     ? Math.round(mqttManualLvls[ip + ':' + idx])
     : null;
 
+  // Wenn im AMS (für RFID oder Nicht-RFID) explizit ein Füllstand ausgewählt wurde -> diesen live verwenden
+  if (manRem !== null) {
+    return {
+      rem: manRem,
+      isCached: false,
+      hasRfid: rawRem !== null
+    };
+  }
+
   let savedInvRem = null;
   try {
-    const parsed = parseBambuFilament(slot);
-    const hex = (slot.color || '#CBD5E1').toUpperCase();
-    const validRolls = (rolls || []).filter(x => x && !x.smp && !x.lvlReset && Array.isArray(x.mqttLvls) && x.mqttLvls.length > 0);
-
-    // 1. Exakter Treffer: Marke + Material + Farbe
-    let invRoll = validRolls.find(x =>
-      String(x.b || '').toLowerCase() === parsed.brand.toLowerCase() &&
-      String(x.m || '').toLowerCase() === parsed.mat.toLowerCase() &&
-      hexDist(String(x.rgb || '').toUpperCase(), hex) <= 45
-    );
-
-    // 2. Fallback: Material (oder Basismaterial wie PLA) + Farbe
-    if (!invRoll) {
-      const baseMat = parsed.mat.split(' ')[0].toLowerCase();
-      invRoll = validRolls.find(x =>
-        (String(x.m || '').toLowerCase() === parsed.mat.toLowerCase() ||
-         String(x.m || '').split(' ')[0].toLowerCase() === baseMat) &&
-        hexDist(String(x.rgb || '').toUpperCase(), hex) <= 30
-      );
-    }
-
-    // 3. Fallback: Exakter Farb-Hexcode
-    if (!invRoll && hex !== '#CBD5E1') {
-      invRoll = validRolls.find(x => String(x.rgb || '').toUpperCase() === hex);
-    }
-
-    if (invRoll) {
-      savedInvRem = Number(invRoll.mqttLvls[0]);
+    const matchedRoll = findMatchingRollForSlot(slot);
+    if (matchedRoll && !matchedRoll.lvlReset && Array.isArray(matchedRoll.mqttLvls) && matchedRoll.mqttLvls.length > 0) {
+      savedInvRem = Number(matchedRoll.mqttLvls[0]);
     }
   } catch (e) {}
 
-  // Nur solange MQTT noch 100% (unkalibriert) oder keinen Wert liefert -> gespeicherten Inventar-Wert nehmen
   if (savedInvRem !== null && savedInvRem < 100 && (rawRem === null || rawRem === 100)) {
     return {
-      rem: manRem !== null ? manRem : savedInvRem,
+      rem: savedInvRem,
       isCached: true,
       hasRfid: rawRem !== null
     };
   }
 
-  // Sobald MQTT einen echten Wert < 100 sendet -> diesen Wert übernehmen
-  const finalRem = rawRem !== null ? rawRem : (manRem !== null ? manRem : (savedInvRem !== null ? savedInvRem : 100));
+  const finalRem = rawRem !== null ? rawRem : (savedInvRem !== null ? savedInvRem : 100);
   return {
     rem: finalRem,
     isCached: false,
     hasRfid: rawRem !== null
   };
 }
+
 
 
 
@@ -885,28 +1042,38 @@ function makeAmsTile(p, slotObj, idx, anyAvail) {
   const actDot = isActive ? ' ●' : '';
 
   if (isMqtt) {
-    if (isOnline && live && live.mat) {
+          if (isOnline && live && live.mat) {
       const bg = (live.color || '#CBD5E1').toUpperCase();
       const fg = getContrast(bg);
 
       const resolved = resolveMqttRemain(ip, idx, live);
-      const lvl = resolved.rem;
       const hasRem = resolved.hasRfid && !resolved.isCached;
-      const hasMan = (typeof mqttManualLvls !== 'undefined' && mqttManualLvls) ? typeof mqttManualLvls[ip + ':' + idx] === 'number' : false;
+      const manKey = ip + ':' + idx;
+      const hasMan = typeof mqttManualLvls[manKey] === 'number';
+
+      // Bei manueller Auswahl (oder RFID-Bestätigung) diesen Wert bevorzugen
+      const lvl = hasMan ? Math.round(mqttManualLvls[manKey]) : resolved.rem;
+
+      // Prüfen, ob im Inventar mehrere unterschiedliche Füllstände existieren (gilt für RFID & Nicht-RFID)
+      const matchedRoll = findMatchingRollForSlot(live);
+      const fillOpts = getRollFillOptions(matchedRoll);
+      const isAmbig = !hasMan && fillOpts.length > 1;
 
       const topFg = lvl === 100 ? fg : 'var(--txt)';
       const shortMat = (live.mat || 'PLA').split(' ')[0];
       const stemCol = bg !== '#FFFFFF' ? bg : 'var(--inp)';
-      const remTxt = resolved.isCached ? (lvl + '%') : (hasRem ? (lvl + '%') : (hasMan ? (lvl + '% ✎') : 'AMS ✎'));
-      const clickAttr = !hasRem ? (' onclick="openMqttSlotLvl(' + p.id + ',' + idx + ')"') : '';
-      const curStyle = !hasRem && !locked ? 'cursor:pointer' : 'cursor:default;transform:none';
-      const tipTxt = lblTxt + (isActive ? ' [ACTIVE]' : '') + ': ' + (live.sub || live.mat) + ' · ' + bg + ' · ' + lvl + '%';
+      const remTxt = hasMan ? (lvl + '% ✎') : (isAmbig ? (lvl + '% ⚠️') : (resolved.isCached ? (lvl + '%') : (hasRem ? (lvl + '%') : 'AMS ✎')));
+
+      // Klickbar machen für Nicht-RFID ODER wenn mehrere Füllstände zur Auswahl stehen
+      const canClick = !hasRem || isAmbig || hasMan;
+      const clickAttr = canClick ? (' onclick="openMqttSlotLvl(' + p.id + ',' + idx + ')"') : '';
+      const curStyle = canClick && !locked ? 'cursor:pointer' : 'cursor:default;transform:none';
+      const ambigCls = isAmbig ? ' ambig-slot' : '';
+      const tipTxt = lblTxt + (isActive ? ' [ACTIVE]' : '') + ': ' + (live.sub || live.mat) + ' · ' + bg + ' · ' + lvl + '%' + (isAmbig ? ' (Mehrere Füllstände im Inventar – klicken zum Auswählen)' : '');
       const matStyle = lvl === 100 ? ('color:' + fg) : '';
-      return '<div class="ams-unit"><div class="ams-tile' + actCls + '" style="' + curStyle + '" title="' + tipTxt + '"' + clickAttr + '><div class="ams-fill" style="height:' + lvl + '%;background:' + bg + '"></div><span class="ams-num" style="color:' + topFg + '">' + numTxt + actDot + '</span><span class="ams-mat ' + (lvl < 100 ? 'pill' : '') + '" style="' + matStyle + '">' + shortMat + '</span><span class="ams-bot" style="color:' + fg + '"><span>' + remTxt + '</span></span></div><div class="ams-stem" style="background:' + stemCol + '"></div><div class="ams-lbl" style="font-family:monospace" title="' + bg + '">' + bg + '</div></div>';
+      return '<div class="ams-unit"><div class="ams-tile' + actCls + ambigCls + '" style="' + curStyle + '" title="' + tipTxt + '"' + clickAttr + '><div class="ams-fill" style="height:' + lvl + '%;background:' + bg + '"></div><span class="ams-num" style="color:' + topFg + '">' + numTxt + actDot + '</span><span class="ams-mat ' + (lvl < 100 ? 'pill' : '') + '" style="' + matStyle + '">' + shortMat + '</span><span class="ams-bot" style="color:' + fg + '"><span>' + remTxt + '</span></span></div><div class="ams-stem" style="background:' + stemCol + '"></div><div class="ams-lbl" style="font-family:monospace" title="' + bg + '">' + bg + '</div></div>';
     }
-    const offMsg = isOnline ? ('Empty Slot ' + lblTxt + ' (Synced via MQTT)') : ('Offline — Slot ' + lblTxt + ' empty');
-    return '<div class="ams-unit"><div class="ams-tile empty' + actCls + '" style="cursor:default;transform:none;opacity:.5" title="' + offMsg + '"><span class="ams-num">' + numTxt + actDot + '</span><span class="ams-mat" style="font-size:13px;font-weight:400">—</span><span class="ams-bot">&nbsp;</span></div><div class="ams-stem"></div><div class="ams-lbl">' + t('empty') + '</div></div>';
-  }
+}
 
   const resolved = resolveSlotRoll(slotObj);
   if (!resolved) {
@@ -929,25 +1096,33 @@ function makeAmsTile(p, slotObj, idx, anyAvail) {
 
 
 
-function syncManualSlotsToInventory(){
-  const map={};
-  printers.forEach(p=>{
-    if(isLivePrinter(p))return;
-    (p.slots||[]).forEach(s=>{
-      if(s&&typeof s==='object'&&s.rid){
-        if(!map[s.rid])map[s.rid]=[];
-        const lvl=typeof s.lvl==='number'?s.lvl:100;
-        if(lvl!==100)map[s.rid].push(lvl);
+function syncManualSlotsToInventory() {
+  printers.forEach(p => {
+    if (isLivePrinter(p)) return;
+    (p.slots || new Array()).forEach(s => {
+      if (s && typeof s === 'object' && s.rid) {
+        const r = rolls.find(x => x.id === s.rid);
+        if (!r) return;
+        const isAuto = Array.isArray(r.tags) && r.tags.includes('auto-added');
+        if (isAuto) return;
+
+        if (!Array.isArray(r.mqttLvls)) r.mqttLvls = new Array();
+        const lvl = typeof s.lvl === 'number' ? s.lvl : 100;
+        const targetIdx = typeof s.lvlIdx === 'number' ? s.lvlIdx : 0;
+
+        // Genau die verknüpfte Spulen-Kachel aktualisieren
+        if (targetIdx < r.mqttLvls.length) {
+          r.mqttLvls[targetIdx] = lvl;
+        } else if (lvl !== 100) {
+          s.lvlIdx = r.mqttLvls.length;
+          r.mqttLvls.push(lvl);
+        }
       }
     });
   });
-  rolls.forEach(r=>{
-    const isAuto=Array.isArray(r.tags)&&r.tags.includes('auto-added');
-    if(!isAuto&&map[r.id]){
-      r.mqttLvls=map[r.id];
-    }
-  });
 }
+
+
 
 
 
@@ -1011,7 +1186,10 @@ function updateEstimatedSlotUsage() {
       }
 
       const hasRfid = typeof s.remain === 'number' && s.remain >= 0;
-      if (hasRfid) {
+      const hasManualPick = typeof mqttManualLvls[key] === 'number';
+
+      // Wenn RFID aktiv ist und KEINE manuelle Spulenwahl getroffen wurde -> Drucker-RFID übernimmt direkt
+      if (hasRfid && !hasManualPick) {
         delete slotLastTick[key];
         return;
       }
@@ -1020,7 +1198,7 @@ function updateEstimatedSlotUsage() {
         if (slotLastTick[key]) {
           const dtSec = (now - slotLastTick[key]) / 1000;
           if (dtSec > 0 && dtSec < 15) {
-            const cur = typeof mqttManualLvls[key] === 'number' ? mqttManualLvls[key] : 100;
+            const cur = hasManualPick ? mqttManualLvls[key] : 100;
             const drop = (dtSec / 3600) * EST_PCT_PER_HOUR;
             const next = Math.max(0, cur - drop);
             if (Math.round(next) !== Math.round(cur)) {
@@ -1038,6 +1216,7 @@ function updateEstimatedSlotUsage() {
 
   return changed;
 }
+
 
 
 
@@ -1119,16 +1298,37 @@ function openMqttSlotLvl(pid, idx) {
   const live = info && Array.isArray(info.slots) ? info.slots[idx] : null;
   if (!live || !live.mat) return;
 
-  ensureMqttLvlDlg();
-  curMqttKey = ip + ':' + idx;
-  const cur = typeof mqttManualLvls[curMqttKey] === 'number' ? Math.round(mqttManualLvls[curMqttKey]) : 100;
+  const key = ip + ':' + idx;
+  const matchedRoll = findMatchingRollForSlot(live);
+  const fillOpts = getRollFillOptions(matchedRoll);
 
+  // Wenn mehrere Füllstände existieren -> immer zuerst den Auswahl-Dialog öffnen
+  if (fillOpts.length > 1) {
+    openLevelChoiceDlg(
+      p.name + ' · ' + t('slot') + ' ' + slotLabel(p, idx),
+      matchedRoll,
+      fillOpts,
+      chosenLvl => {
+        mqttManualLvls[key] = chosenLvl;
+        syncMqttToInventory();
+        saveLoc();
+        render();
+      }
+    );
+    return;
+  }
+
+  ensureMqttLvlDlg();
+  curMqttKey = key;
+  const cur = typeof mqttManualLvls[curMqttKey] === 'number' ? Math.round(mqttManualLvls[curMqttKey]) : 100;
 
   mqttLvlTitle.textContent = p.name + ' · ' + t('slot') + ' ' + slotLabel(p, idx) + ' (' + (live.sub || live.mat) + ')';
   mqttLvlSlider.value = String(cur);
   mqttLvlVal.textContent = cur + '%';
   mqttLvlDlg.showModal();
 }
+
+
 
 
 function editPrinterHours(pid){
@@ -1220,15 +1420,15 @@ function renderPrinterCard(p,anyAvail){
       const isActiveJob=['RUNNING','PAUSE','PREPARE'].includes((live.state||'').toUpperCase());
       if(Array.isArray(live.rack_nozzles)&&live.rack_nozzles.length>0){
         const rackHtml=live.rack_nozzles.map((n,i)=>makeTempWidget('nz',n.cur,n.tar,n.id||(i+1))).join('');
-        if(isActiveJob){
-          const headObj=live.head_nozzle||{cur:live.nozzle||0,tar:live.nozzle_target||0};
-          const headHtml=makeTempWidget('nz',headObj.cur,headObj.tar,'K');
-          const sep=document.createElement('div');
-          sep.style.cssText='width:1px;height:36px;background:var(--brd);margin:0 2px;align-self:center';
-          nzHtml=headHtml+sep.outerHTML+rackHtml;
-        }else{
-          nzHtml=rackHtml;
-        }
+              if(Array.isArray(live.rack_nozzles)&&live.rack_nozzles.length>0){
+        const rackHtml=live.rack_nozzles.map((n,i)=>makeTempWidget('nz',n.cur,n.tar,n.id||(i+1))).join('');
+        const headObj=live.head_nozzle||{cur:live.nozzle||0,tar:live.nozzle_target||0};
+        const headHtml=makeTempWidget('nz',headObj.cur,headObj.tar,'K');
+        const sep=document.createElement('div');
+        sep.style.cssText='width:1px;height:36px;background:var(--brd);margin:0 2px;align-self:center';
+        nzHtml=headHtml+sep.outerHTML+rackHtml;
+      }
+
       }else if(Array.isArray(live.nozzles)&&live.nozzles.length>1){
         nzHtml=live.nozzles.map((n,idx)=>makeTempWidget('nz',n.cur,n.tar,idx+1)).join('');
       }else{
@@ -1515,16 +1715,53 @@ function openSlotPick(pid, idx) {
 }
 
 
-function pickSlotRoll(rid){
-  const p=printers.find(x=>x.id===pickPid);
-  if(!p||isLivePrinter(p))return;
-  const r=rolls.find(x=>x.id===rid);
-  const savedLvl=(r&&Array.isArray(r.mqttLvls)&&r.mqttLvls.length)?r.mqttLvls[0]:100;
-  p.slots[pickIdx]={rid,lvl:savedLvl};
+function assignManualSlot(pid, idx, rid, optObj) {
+  const p = printers.find(x => x.id === pid);
+  if (!p || isLivePrinter(p)) return;
+  const r = rolls.find(x => x.id === rid);
+  const lvl = typeof optObj === 'object' ? optObj.lvl : optObj;
+  let lvlIdx = typeof optObj === 'object' ? optObj.lvlIdx : 0;
+
+  if (r) {
+    if (!Array.isArray(r.mqttLvls)) r.mqttLvls = new Array();
+    // Wenn eine 100%-Spule aus dem Lager neu angebrochen wird -> in Inventar-Liste anlegen
+    if (typeof optObj === 'object' && optObj.isNew) {
+      lvlIdx = r.mqttLvls.length;
+      r.mqttLvls.push(lvl);
+      if ((+r.st || 0) > 0) {
+        r.st--;
+        r.iu = (+r.iu || 0) + 1;
+      }
+    }
+  }
+
+  p.slots[idx] = { rid, lvl, lvlIdx };
   syncManualSlotsToInventory();
-  saveLoc();render();
+  saveLoc();
+  render();
   slotPickDlg.close();
 }
+
+function pickSlotRoll(rid) {
+  const p = printers.find(x => x.id === pickPid);
+  if (!p || isLivePrinter(p)) return;
+  const r = rolls.find(x => x.id === rid);
+  if (!r) return;
+
+  const fillOpts = getRollFillOptions(r);
+  if (fillOpts.length > 1) {
+    openLevelChoiceDlg(
+      'Füllstand auswählen',
+      r,
+      fillOpts,
+      chosenOpt => assignManualSlot(pickPid, pickIdx, rid, chosenOpt)
+    );
+    return;
+  }
+
+  assignManualSlot(pickPid, pickIdx, rid, fillOpts[0]);
+}
+
 
 
 function unloadPickedSlot(){
