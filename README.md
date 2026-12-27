@@ -9,6 +9,14 @@
 > **INFO:** The filament brands are not associated with this project. This is my own little project to sort and track filament for 3D printing!
 
 ---
+### Changelog
+
+1. Estimated Filament Level for non RFID Spools
+2. Saved Filament Level in your Inventory List
+3. Added Option to enable/disable MQTT Communication. Enabled by Default. Users can use the index.html now with disabled MQTT
+4. Refresh MQTT Button for manual refresh.
+5. The color name can now be added next to HEX-Code
+---
 
 ### 🚀 Quick Start & Setup
 
