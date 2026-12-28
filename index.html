@@ -704,7 +704,7 @@ function syncMqttToInventory() {
     }
 
     // 2. Ab hier existiert das Filament bereits -> Stammdaten & Stückzahlen NICHT mehr überschreiben,
-    //    sondern nur noch Füllstände (inkl. mehrerer offener Rollen) abgleichen
+    //    sondern nur noch Füllstände abgleichen
     if (r.lvlReset) {
       const hasFresh = g.st > 0 || g.partials.some(v => v > 0);
       if (!hasFresh) return;
@@ -725,22 +725,40 @@ function syncMqttToInventory() {
     const curLvls = Array.isArray(r.mqttLvls) ? [...r.mqttLvls] : new Array();
     let updated = false;
 
+    // Nur dann eine zusätzliche offene Spule anlegen, wenn im AMS tatsächlich MEHR Slots
+    // gleichzeitig angebrochen sind als im Inventar als angebrochen geführt werden
+    const neededCount = g.partials.length;
+    while (curLvls.length < neededCount) {
+      curLvls.push(100);
+      if ((+r.st || 0) > 0) {
+        r.st--;
+        r.iu = (+r.iu || 0) + 1;
+      } else if ((+r.iu || 0) < curLvls.length) {
+        r.iu = curLvls.length;
+      }
+      updated = true;
+    }
+
+    // Jeden aktiven Teil-Füllstand aus dem AMS dem am nächsten liegenden Inventar-Eintrag zuordnen
+    const usedInvIndices = new Set();
     g.partials.forEach(liveVal => {
-      const matchIdx = curLvls.findIndex(v => Math.abs(v - liveVal) <= 8);
-      if (matchIdx >= 0) {
-        if (curLvls[matchIdx] !== liveVal) {
-          curLvls[matchIdx] = liveVal;
+      let bestIdx = -1;
+      let bestDiff = 999;
+      curLvls.forEach((v, idx) => {
+        if (usedInvIndices.has(idx)) return;
+        const d = Math.abs(v - liveVal);
+        if (d < bestDiff) {
+          bestDiff = d;
+          bestIdx = idx;
+        }
+      });
+
+      if (bestIdx >= 0) {
+        usedInvIndices.add(bestIdx);
+        if (curLvls[bestIdx] !== liveVal) {
+          curLvls[bestIdx] = liveVal;
           updated = true;
         }
-      } else {
-        curLvls.push(liveVal);
-        if ((+r.st || 0) > 0) {
-          r.st--;
-          r.iu = (+r.iu || 0) + 1;
-        } else if ((+r.iu || 0) < curLvls.length) {
-          r.iu = curLvls.length;
-        }
-        updated = true;
       }
     });
 
@@ -753,6 +771,7 @@ function syncMqttToInventory() {
 
   return invChanged;
 }
+
 
 
 
@@ -1244,7 +1263,15 @@ function updateEstimatedSlotUsage() {
         if (slotLastTick[key]) {
           const dtSec = (now - slotLastTick[key]) / 1000;
           if (dtSec > 0 && dtSec < 15) {
-            const cur = hasManualPick ? mqttManualLvls[key] : 100;
+            let startLvl = 100;
+if (hasManualPick) {
+  startLvl = mqttManualLvls[key];
+} else {
+  const resolved = resolveMqttRemain(ip, idx, s);
+  startLvl = resolved.rem;
+}
+const cur = startLvl;
+
             const drop = (dtSec / 3600) * EST_PCT_PER_HOUR;
             const next = Math.max(0, cur - drop);
             if (Math.round(next) !== Math.round(cur)) {
