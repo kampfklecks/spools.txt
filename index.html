@@ -434,7 +434,9 @@ const cleanPrintersForSave=()=>printers.map(p=>isLivePrinter(p)?{...p,slots:Arra
 const setDark=v=>{dark=v?1:0;darkChk.checked=!!dark;document.body.classList.toggle('dark',!!dark)};
 
 let mqttEnabled = 1;
-let mqttChk = null, optMqttLbl = null;
+let rfidLevelSync = 1;
+let mqttChk = null, optMqttLbl = null, rfidChk = null, optRfidLbl = null;
+let lastAppliedAddedHours = {};
 
 function ensureMqttOption() {
   if (mqttChk) return;
@@ -458,7 +460,26 @@ function ensureMqttOption() {
 
   lbl.append(optMqttLbl, mqttChk);
   darkLabel.insertAdjacentElement('afterend', lbl);
+
+  const rLbl = document.createElement('label');
+  rLbl.style.cssText = 'display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;padding:4px 0';
+
+  optRfidLbl = document.createElement('span');
+  optRfidLbl.textContent = lang === 'de' ? 'RFID-Füllstand auslesen' : 'Read RFID Fill Level';
+
+  rfidChk = document.createElement('input');
+  rfidChk.type = 'checkbox';
+  rfidChk.checked = !!rfidLevelSync;
+  rfidChk.style.cssText = 'width:auto;margin:0';
+  rfidChk.onchange = () => {
+    setRfidLevelSync(rfidChk.checked);
+    saveLoc();
+  };
+
+  rLbl.append(optRfidLbl, rfidChk);
+  lbl.insertAdjacentElement('afterend', rLbl);
 }
+
 
 const setMqttEnabled = v => {
   mqttEnabled = v ? 1 : 0;
@@ -475,17 +496,33 @@ const setMqttEnabled = v => {
   }
 };
 
+const setRfidLevelSync = v => {
+  rfidLevelSync = v ? 1 : 0;
+  ensureMqttOption();
+  if (rfidChk) rfidChk.checked = !!rfidLevelSync;
+  if (optRfidLbl) optRfidLbl.textContent = lang === 'de' ? 'RFID-Füllstand auslesen' : 'Read RFID Fill Level';
+  slotLastTick = {};
+  syncMqttToInventory();
+  render();
+};
+
 
 const setW=k=>{mw=WIDTHS[k]?k:'m';document.documentElement.style.setProperty('--mw',WIDTHS[mw]);new Array('s','m','l').forEach(x=>document.getElementById('w'+x.toUpperCase()).classList.toggle('on',x===mw))};
 const setSavedTxt=ts=>{lastSavedTs=ts||'';const txt=ts?(t('browserSaved')+ts):t('browserNot');lastSv.textContent=txt;optSv.textContent=txt};
 
 const saveLoc=()=>{
   const saved=new Date().toLocaleString([],{dateStyle:'short',timeStyle:'short'});
-  const payload=JSON.stringify({dark,mqttEnabled,mw,sCol,sAsc,ovOpen,lang,saved,brands:BRANDS,mats:MATS,tags:TAGS,rolls,printers:cleanPrintersForSave(),mqttManualLvls});
+  const payload=JSON.stringify({dark,mqttEnabled,rfidLevelSync,mw,sCol,sAsc,ovOpen,lang,saved,brands:BRANDS,mats:MATS,tags:TAGS,rolls,printers:cleanPrintersForSave(),mqttManualLvls});
   try{localStorage.setItem(STORE,payload);setSavedTxt(saved)}catch{}
-  if(hasDesktopApi())window.pywebview.api.save_vault(payload);
-  else pushPrintersToBridge();
+  if(hasDesktopApi()){
+    window.pywebview.api.save_vault(payload);
+    pushPrintersToBridge();
+  }else{
+    pushPrintersToBridge();
+  }
 };
+
+
 
 
 const pushUndo=()=>{undoStack.push(JSON.stringify({rolls,printers:cleanPrintersForSave()}));bUndo.style.display='inline-block'};
@@ -740,11 +777,18 @@ async function fetchBambuStatus(){
         return;
       }
       prtStatus[p.id]=info.online?'online':'offline';
-      if(typeof info.added_hours==='number'&&info.added_hours>0){
-        p.hours=Math.round(((Number(p.hours)||0)+info.added_hours)*100)/100;
-        info.added_hours=0;
-        changed=true;
+            if(typeof info.added_hours==='number'&&info.added_hours>0){
+        const prevApplied = lastAppliedAddedHours[ip] || 0;
+        if(info.added_hours > prevApplied){
+          const delta = info.added_hours - prevApplied;
+          p.hours=Math.round(((Number(p.hours)||0)+delta)*100)/100;
+          lastAppliedAddedHours[ip] = info.added_hours;
+          changed=true;
+        }
+      }else if(info.added_hours === 0){
+        lastAppliedAddedHours[ip] = 0;
       }
+
       if(info.online&&Array.isArray(info.slots)&&info.slots.length){
         while(isFourSlotType(p)&&p.slots.length<info.slots.length&&p.slots.length<16){
           p.slots.push(null,null,null,null);
@@ -771,7 +815,8 @@ async function fetchBambuStatus(){
           return;
         }
 
-        const sig = (s.sub || s.mat || '') + '|' + (s.color || '') + '|' + (typeof s.remain === 'number' ? s.remain : 'none');
+        const sig = (s.sub || s.mat || '') + '|' + (s.color || '') + '|' + (rfidLevelSync && typeof s.remain === 'number' ? s.remain : 'none');
+
         if (mqttSlotSigs[key] && mqttSlotSigs[key] !== sig) {
           // Andere Spule / neuer RFID-Tag eingelegt -> Auswahl zurücksetzen
           delete mqttManualLvls[key];
@@ -987,12 +1032,11 @@ function openLevelChoiceDlg(titleTxt, r, levels, onSelect) {
 
 
 function resolveMqttRemain(ip, idx, slot) {
-  const rawRem = (typeof slot.remain === 'number' && slot.remain >= 0) ? slot.remain : null;
+  const rawRem = (rfidLevelSync && typeof slot.remain === 'number' && slot.remain >= 0) ? slot.remain : null;
   const manRem = (typeof mqttManualLvls !== 'undefined' && mqttManualLvls && typeof mqttManualLvls[ip + ':' + idx] === 'number')
     ? Math.round(mqttManualLvls[ip + ':' + idx])
     : null;
 
-  // Wenn im AMS (für RFID oder Nicht-RFID) explizit ein Füllstand ausgewählt wurde -> diesen live verwenden
   if (manRem !== null) {
     return {
       rem: manRem,
@@ -1024,6 +1068,7 @@ function resolveMqttRemain(ip, idx, slot) {
     hasRfid: rawRem !== null
   };
 }
+
 
 
 
@@ -1185,8 +1230,9 @@ function updateEstimatedSlotUsage() {
         return;
       }
 
-      const hasRfid = typeof s.remain === 'number' && s.remain >= 0;
+      const hasRfid = rfidLevelSync && typeof s.remain === 'number' && s.remain >= 0;
       const hasManualPick = typeof mqttManualLvls[key] === 'number';
+
 
       // Wenn RFID aktiv ist und KEINE manuelle Spulenwahl getroffen wurde -> Drucker-RFID übernimmt direkt
       if (hasRfid && !hasManualPick) {
@@ -1303,13 +1349,13 @@ function openMqttSlotLvl(pid, idx) {
   const fillOpts = getRollFillOptions(matchedRoll);
 
   // Wenn mehrere Füllstände existieren -> immer zuerst den Auswahl-Dialog öffnen
-  if (fillOpts.length > 1) {
+    if (fillOpts.length > 1) {
     openLevelChoiceDlg(
       p.name + ' · ' + t('slot') + ' ' + slotLabel(p, idx),
       matchedRoll,
       fillOpts,
-      chosenLvl => {
-        mqttManualLvls[key] = chosenLvl;
+      chosen => {
+        mqttManualLvls[key] = typeof chosen === 'object' ? chosen.lvl : chosen;
         syncMqttToInventory();
         saveLoc();
         render();
@@ -1317,6 +1363,7 @@ function openMqttSlotLvl(pid, idx) {
     );
     return;
   }
+
 
   ensureMqttLvlDlg();
   curMqttKey = key;
@@ -1973,7 +2020,9 @@ const parseData=(txt,isBrowser)=>{
     refreshDropdowns();
     if(typeof p.dark!=='undefined')setDark(p.dark);
     if(typeof p.mqttEnabled!=='undefined')setMqttEnabled(p.mqttEnabled);
-  else setMqttEnabled(1);
+    else setMqttEnabled(1);
+    if(typeof p.rfidLevelSync!=='undefined')setRfidLevelSync(p.rfidLevelSync);
+    else setRfidLevelSync(1);
     if(p.mw)setW(p.mw);
     if(p.lang)setLang(p.lang);
     if(typeof p.sCol!=='undefined'){sCol=p.sCol;sAsc=p.sAsc||1}
@@ -1992,12 +2041,11 @@ const parseData=(txt,isBrowser)=>{
       });
       return {...pr,ip:pr.ip||'',sn:pr.sn||'',code:pr.code||'',base,hours:Number(pr.hours)||0,slots:cleanSlots};
     });
-        mqttManualLvls=(p.mqttManualLvls&&typeof p.mqttManualLvls==='object')?p.mqttManualLvls:{};
-
+    mqttManualLvls=(p.mqttManualLvls&&typeof p.mqttManualLvls==='object')?p.mqttManualLvls:{};
     sortPrintersList();
   }else{printers=new Array();}
   const rawRolls=Array.isArray(p)?p:(p.rolls||new Array());
-    rolls=rawRolls.map(r=>({
+  rolls=rawRolls.map(r=>({
     tags:r.tags||(r.eol?new Array('eol'):new Array()),
     smp:r.smp?1:0,
     cn: r.cn || '',
@@ -2019,8 +2067,15 @@ const parseData=(txt,isBrowser)=>{
   prtStatus={};pushPrintersToBridge();render();fetchBambuStatus();
 };
 
+
 const clrLoc=()=>{if(confirm(t('confClrCache'))){pushUndo();localStorage.removeItem(STORE);rolls=new Array();printers=new Array();prtStatus={};mqttManualLvls={};if(hasDesktopApi())window.pywebview.api.save_vault('');else pushPrintersToBridge();setSavedTxt('');render();optDlg.close()}};
-const saveTxt=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({dark,mqttEnabled,mw,sCol,sAsc,ovOpen,lang,brands:BRANDS,mats:MATS,tags:TAGS,rolls,printers:cleanPrintersForSave(),mqttManualLvls})],{type:'text/plain'}));a.download='filament.txt';a.click()};
+const saveTxt=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({dark,mqttEnabled,rfidLevelSync,mw,sCol,sAsc,ovOpen,lang,brands:BRANDS,mats:MATS,tags:TAGS,rolls,printers:cleanPrintersForSave(),mqttManualLvls})],{type:'text/plain'}));
+  a.download='filament.txt';
+  a.click();
+};
+
 const loadTxt=e=>{const f=e.target.files.item(0);if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{parseData(ev.target.result,0);saveLoc();optDlg.close()}catch{alert(t('alertInvFile'))}};rd.readAsText(f);e.target.value=''};
 
 let appStarted=false;

@@ -361,10 +361,10 @@ class SpoolsApp:
                             new_state = str(p["gcode_state"] or "IDLE").upper()
                             old_state = str(st.get("state", "IDLE")).upper()
                             st["state"] = new_state
-                            if new_state == "RUNNING" and old_state != "RUNNING":
+                            if new_state == "RUNNING" and not job_tracker.get("start_ts"):
                                 job_tracker["start_ts"] = time.time()
                                 job_tracker["last_rem"] = self.safe_number(st.get("remaining"), 0, integer=True)
-                            elif new_state == "FINISH" and old_state == "RUNNING":
+                            elif new_state == "FINISH" and old_state in ("RUNNING", "PAUSE"):
                                 elapsed_hrs = 0.0
                                 start_ts = job_tracker.get("start_ts")
                                 last_rem = self.safe_number(job_tracker.get("last_rem"), 0, integer=True)
@@ -374,10 +374,14 @@ class SpoolsApp:
                                     elapsed_hrs = last_rem / 60.0
                                 if elapsed_hrs > 0:
                                     cur_added = self.safe_number(st.get("added_hours"), 0.0)
-                                    st["added_hours"] = round(cur_added + elapsed_hrs, 2)
-                                    self.add_log(ip, "SYS", f"Job finished: +{elapsed_hrs:.2f}h added")
+                                    st["added_hours"] = round(cur_added + elapsed_hrs, 4)
+                                    self.add_log(ip, "SYS", f"Job finished: +{elapsed_hrs:.4f}h added")
                                 job_tracker["start_ts"] = None
                                 job_tracker["last_rem"] = 0
+                            elif new_state in ("IDLE", "FAILED"):
+                                job_tracker["start_ts"] = None
+                                job_tracker["last_rem"] = 0
+
 
                         if isinstance(ams_block, dict) and isinstance(ams_block.get("ams"), list):
                             trays_out = []
